@@ -13,6 +13,7 @@ import 'package:novopharma/controllers/goal_provider.dart';
 import 'package:novopharma/controllers/quiz_provider.dart';
 import 'package:novopharma/controllers/rewards_controller.dart';
 import 'package:novopharma/controllers/redeemed_rewards_provider.dart';
+import 'package:novopharma/controllers/pending_points_provider.dart';
 import 'package:novopharma/controllers/pluxee_redemption_provider.dart';
 import 'package:novopharma/controllers/leaderboard_provider.dart';
 import 'package:novopharma/controllers/sales_history_provider.dart';
@@ -29,6 +30,7 @@ import 'package:novopharma/firebase_options.dart';
 import 'package:novopharma/navigation.dart';
 import 'package:novopharma/navigation_observer.dart';
 import 'package:novopharma/theme.dart';
+import 'package:novopharma/design/design.dart';
 import 'package:novopharma/screens/dashboard_home_screen.dart';
 import 'package:novopharma/screens/leaderboard_screen.dart';
 import 'package:novopharma/screens/profile_screen.dart';
@@ -109,6 +111,10 @@ void main() async {
           ),
           update: (context, auth, previous) => previous!..update(auth),
         ),
+        ChangeNotifierProxyProvider<AuthProvider, PendingPointsProvider>(
+          create: (_) => PendingPointsProvider(),
+          update: (context, auth, previous) => previous!..update(auth),
+        ),
         ChangeNotifierProxyProvider<AuthProvider, BasketProvider>(
           create: (context) => BasketProvider(
             Provider.of<AuthProvider>(context, listen: false),
@@ -167,7 +173,8 @@ class NovoPharmaApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: lightTheme,
       darkTheme: darkTheme,
-      themeMode: ThemeMode.system,
+      // Screens are designed for a light canvas under ink headers.
+      themeMode: ThemeMode.light,
       localizationsDelegates: const [
         ...AppLocalizations.localizationsDelegates,
         // Needed by material_ui widgets (YouTube player controls/sheets).
@@ -197,7 +204,7 @@ class NovoPharmaApp extends StatelessWidget {
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Scaffold(
-                    body: Center(child: CircularProgressIndicator()),
+                    body: Center(child: CapsuleLoader()),
                   );
                 }
                 if (snapshot.hasError ||

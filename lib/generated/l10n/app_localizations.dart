@@ -1903,6 +1903,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Error: {error}'**
   String errorOccurred(String error);
+
+  /// No description provided for @pluxeePointsAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available Pluxee points'**
+  String get pluxeePointsAvailable;
+
+  /// No description provided for @pointsAwaitingValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting validation'**
+  String get pointsAwaitingValidation;
+
+  /// No description provided for @pointsAvailableInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Validated points you can convert into a Pluxee top-up.'**
+  String get pointsAvailableInfo;
+
+  /// No description provided for @pointsAwaitingValidationInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sum of the points from your recorded sales that are not validated yet.'**
+  String get pointsAwaitingValidationInfo;
+
+  /// No description provided for @totalPointsInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Total of your validated points, including those already exchanged for Pluxee.'**
+  String get totalPointsInfo;
+
+  /// No description provided for @pointsAvailableInfoDermo.
+  ///
+  /// In en, this message translates to:
+  /// **'Validated points available on your account.'**
+  String get pointsAvailableInfoDermo;
+
+  /// No description provided for @totalPointsInfoDermo.
+  ///
+  /// In en, this message translates to:
+  /// **'Total of your validated points.'**
+  String get totalPointsInfoDermo;
+
+  /// No description provided for @dinarEquivalent.
+  ///
+  /// In en, this message translates to:
+  /// **'worth {amount} TND'**
+  String dinarEquivalent(String amount);
+
+  /// No description provided for @pluxeePointsReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} pts held by a Pluxee request in progress'**
+  String pluxeePointsReserved(String points);
+
+  /// No description provided for @quizPointsCalculating.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculating your points…'**
+  String get quizPointsCalculating;
+
+  /// No description provided for @quizPointsToBeConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Points awaiting confirmation'**
+  String get quizPointsToBeConfirmed;
+
+  /// No description provided for @quizCapReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz points limit reached: quizzes can only make up a limited share of your total points. You received {granted} of the {requested} points.'**
+  String quizCapReached(int granted, int requested);
 }
 
 class _AppLocalizationsDelegate

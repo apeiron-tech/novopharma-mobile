@@ -406,5 +406,33 @@
         "placeholders": {
             "error": { "type": "String" }
         }
+    },
+    "pluxeePointsAvailable": "Points Pluxee disponibles",
+    "pointsAwaitingValidation": "En attente de validation",
+    "pointsAvailableInfo": "Points validés que vous pouvez convertir en recharge Pluxee.",
+    "pointsAwaitingValidationInfo": "Somme des points de vos ventes enregistrées, pas encore validées.",
+    "totalPointsInfo": "Total de vos points validés, y compris ceux déjà échangés en Pluxee.",
+    "pointsAvailableInfoDermo": "Points validés disponibles sur votre compte.",
+    "totalPointsInfoDermo": "Total de vos points validés.",
+    "dinarEquivalent": "soit {amount} TND",
+    "@dinarEquivalent": {
+        "placeholders": {
+            "amount": { "type": "String" }
+        }
+    },
+    "pluxeePointsReserved": "{points} pts réservés par une demande Pluxee en cours",
+    "@pluxeePointsReserved": {
+        "placeholders": {
+            "points": { "type": "String" }
+        }
+    },
+    "quizPointsCalculating": "Calcul de vos points…",
+    "quizPointsToBeConfirmed": "Points en attente de confirmation",
+    "quizCapReached": "Plafond des points quiz atteint : les quiz ne peuvent représenter qu’une part limitée de votre total de points. Vous recevez {granted} points sur {requested}.",
+    "@quizCapReached": {
+        "placeholders": {
+            "granted": { "type": "int" },
+            "requested": { "type": "int" }
+        }
     }
 }

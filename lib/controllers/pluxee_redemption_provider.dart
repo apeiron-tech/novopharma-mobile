@@ -11,6 +11,7 @@ class PluxeeRedemptionProvider with ChangeNotifier {
   List<PluxeeRedemptionRequest> _requests = [];
   bool _isLoading = false;
   double _conversionRate = 100.0;
+  bool _hasConversionRate = false;
   StreamSubscription<List<PluxeeRedemptionRequest>>? _requestsSubscription;
   StreamSubscription<double>? _conversionRateSubscription;
 
@@ -25,6 +26,10 @@ class PluxeeRedemptionProvider with ChangeNotifier {
   List<PluxeeRedemptionRequest> get requests => _requests;
   bool get isLoading => _isLoading;
   double get conversionRate => _conversionRate;
+
+  /// False until the configured rate has been read; before that,
+  /// [conversionRate] is only a placeholder.
+  bool get hasConversionRate => _hasConversionRate;
 
   List<PluxeeRedemptionRequest> get pendingRequests =>
       _requests.where((r) => r.isPending).toList();
@@ -52,6 +57,7 @@ class PluxeeRedemptionProvider with ChangeNotifier {
     _conversionRateSubscription = _service.conversionRateStream().listen(
       (rate) {
         _conversionRate = rate;
+        _hasConversionRate = rate > 0;
         notifyListeners();
       },
       onError: (error) {

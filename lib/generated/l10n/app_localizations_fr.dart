@@ -999,4 +999,50 @@ class AppLocalizationsFr extends AppLocalizations {
   String errorOccurred(String error) {
     return 'Erreur: $error';
   }
+
+  @override
+  String get pluxeePointsAvailable => 'Points Pluxee disponibles';
+
+  @override
+  String get pointsAwaitingValidation => 'En attente de validation';
+
+  @override
+  String get pointsAvailableInfo =>
+      'Points validés que vous pouvez convertir en recharge Pluxee.';
+
+  @override
+  String get pointsAwaitingValidationInfo =>
+      'Somme des points de vos ventes enregistrées, pas encore validées.';
+
+  @override
+  String get totalPointsInfo =>
+      'Total de vos points validés, y compris ceux déjà échangés en Pluxee.';
+
+  @override
+  String get pointsAvailableInfoDermo =>
+      'Points validés disponibles sur votre compte.';
+
+  @override
+  String get totalPointsInfoDermo => 'Total de vos points validés.';
+
+  @override
+  String dinarEquivalent(String amount) {
+    return 'soit $amount TND';
+  }
+
+  @override
+  String pluxeePointsReserved(String points) {
+    return '$points pts réservés par une demande Pluxee en cours';
+  }
+
+  @override
+  String get quizPointsCalculating => 'Calcul de vos points…';
+
+  @override
+  String get quizPointsToBeConfirmed => 'Points en attente de confirmation';
+
+  @override
+  String quizCapReached(int granted, int requested) {
+    return 'Plafond des points quiz atteint : les quiz ne peuvent représenter qu’une part limitée de votre total de points. Vous recevez $granted points sur $requested.';
+  }
 }

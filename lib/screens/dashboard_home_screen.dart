@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:novopharma/controllers/auth_provider.dart';
@@ -5,8 +7,10 @@ import 'package:novopharma/controllers/badge_provider.dart';
 import 'package:novopharma/controllers/goal_provider.dart';
 import 'package:novopharma/controllers/leaderboard_provider.dart';
 import 'package:novopharma/controllers/notification_provider.dart';
+import 'package:novopharma/controllers/pending_points_provider.dart';
 import 'package:novopharma/controllers/pluxee_redemption_provider.dart';
 import 'package:novopharma/controllers/redeemed_rewards_provider.dart';
+import 'package:novopharma/models/goal.dart';
 import 'package:novopharma/models/user_model.dart';
 import 'package:novopharma/screens/badges_screen.dart';
 import 'package:novopharma/screens/goals_screen.dart';
@@ -16,7 +20,7 @@ import 'package:novopharma/widgets/dashboard_header.dart';
 import 'package:novopharma/widgets/bottom_navigation_bar.dart';
 import 'package:provider/provider.dart';
 import 'package:novopharma/generated/l10n/app_localizations.dart';
-import 'package:novopharma/theme.dart';
+import 'package:novopharma/design/design.dart';
 import 'package:novopharma/services/popup_service.dart';
 import 'package:novopharma/widgets/popup_dialog.dart';
 import 'package:novopharma/widgets/birthday_popup_dialog.dart';
@@ -354,986 +358,812 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    print('🎨 [DASHBOARD] Build method called');
-    final buildStartTime = DateTime.now();
-
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      body: Stack(
+      backgroundColor: AppColors.canvas,
+      body: BottomNavigationScaffoldWrapper(
+        currentIndex: _selectedIndex,
+        onTap: (index) => setState(() => _selectedIndex = index),
+        child: Consumer6<
+          AuthProvider,
+          LeaderboardProvider,
+          GoalProvider,
+          BadgeProvider,
+          RedeemedRewardsProvider,
+          NotificationProvider
+        >(
+          builder: (
+            context,
+            auth,
+            leaderboard,
+            goal,
+            badge,
+            redeemedRewards,
+            notification,
+            child,
+          ) {
+            final user = auth.userProfile;
+            if (user == null) {
+              return const Center(child: CapsuleLoader());
+            }
+            return _buildHome(context, l10n, user, goal, badge, notification);
+          },
+        ),
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------
+  // Layout — read top to bottom: who you are and what you can spend (ink),
+  // what to do today, then where to go next.
+  // ---------------------------------------------------------------------
+
+  Widget _buildHome(
+    BuildContext context,
+    AppLocalizations l10n,
+    UserModel user,
+    GoalProvider goal,
+    BadgeProvider badge,
+    NotificationProvider notification,
+  ) {
+    final media = MediaQuery.of(context);
+    final isWide = media.size.width > 600;
+    final maxWidth = isWide ? 640.0 : double.infinity;
+    final isDermo = user.role == 'Dermo-conseiller';
+
+    Widget centered(Widget child) => Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            child: child,
+          ),
+        );
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.only(bottom: media.padding.bottom + 28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          BottomNavigationScaffoldWrapper(
-            currentIndex: _selectedIndex,
-            onTap: (index) => setState(() => _selectedIndex = index),
-            child:
-                Consumer6<
-                  AuthProvider,
-                  LeaderboardProvider,
-                  GoalProvider,
-                  BadgeProvider,
-                  RedeemedRewardsProvider,
-                  NotificationProvider
-                >(
-                  builder:
-                      (
-                        context,
-                        auth,
-                        leaderboard,
-                        goal,
-                        badge,
-                        redeemedRewards,
-                        notification,
-                        child,
-                      ) {
-                        print('🔍 [DASHBOARD] Consumer6 builder executing...');
-                        print(
-                          '   └─ AuthProvider: ${auth.userProfile != null ? "✓" : "✗"}',
-                        );
-                        print(
-                          '   └─ LeaderboardProvider: ${leaderboard.isLoading ? "⏳ Loading" : "✓ Ready"}',
-                        );
-                        print(
-                          '   └─ GoalProvider: ${goal.isLoading ? "⏳ Loading" : "✓ Ready"}',
-                        );
-                        print(
-                          '   └─ BadgeProvider: ${badge.isLoading ? "⏳ Loading" : "✓ Ready"}',
-                        );
-                        print(
-                          '   └─ RedeemedRewardsProvider: ${redeemedRewards.isLoading ? "⏳ Loading" : "✓ Ready"}',
-                        );
-
-                        final user = auth.userProfile;
-                        if (user == null) {
-                          print(
-                            '⏳ [DASHBOARD] Showing loading indicator - waiting for user profile',
-                          );
-                          return const Center(
-                            child: CircularProgressIndicator(),
-                          );
-                        }
-
-                        final buildDuration = DateTime.now().difference(
-                          buildStartTime,
-                        );
-                        print(
-                          '✅ [DASHBOARD] All providers ready! Building UI (took ${buildDuration.inMilliseconds}ms)',
-                        );
-
-                        return Container(
-                          color: Colors.white,
-                          child: SafeArea(
-                            child: SingleChildScrollView(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 20,
-                                vertical: 16,
-                              ),
-                              child: Column(
-                                children: [
-                                  DashboardHeader(
-                                    user: user,
-                                    unreadNotifications:
-                                        notification.unreadCount,
-                                    onNotificationTap: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (_) =>
-                                              const NotificationsScreen(),
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                  const SizedBox(height: 24),
-                                  Consumer<PluxeeRedemptionProvider>(
-                                    builder: (context, pluxee, _) =>
-                                        _buildPointsCard(
-                                          user,
-                                          l10n,
-                                          redeemedRewards,
-                                          pluxee,
-                                        ),
-                                  ),
-                                  const SizedBox(height: 28),
-                                  _buildDashboardGrid(
-                                    context,
-                                    l10n,
-                                    user,
-                                    leaderboard,
-                                    goal,
-                                    badge,
-                                    redeemedRewards,
-                                  ),
-                                ],
-                              ),
-                            ),
+          // Ink hero: who you are and what you can spend right now.
+          InkHero(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.page,
+              10,
+              AppSpace.page,
+              28,
+            ),
+            child: centered(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Entrance(
+                    offset: const Offset(0, -12),
+                    child: DashboardHeader(
+                      user: user,
+                      unreadNotifications: notification.unreadCount,
+                      onNotificationTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const NotificationsScreen(),
                           ),
                         );
                       },
-                ),
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  Entrance(
+                    delay: const Duration(milliseconds: 120),
+                    scaleFrom: 0.96,
+                    child: _buildBalanceCard(user, l10n, isDermo),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          // Body on the canvas: today first, then exploration.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.page,
+              26,
+              AppSpace.page,
+              0,
+            ),
+            child: centered(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Entrance(
+                    delay: const Duration(milliseconds: 240),
+                    child: const SectionHeader(title: "Aujourd'hui"),
+                  ),
+                  const SizedBox(height: 12),
+                  Entrance.staggered(
+                    index: 0,
+                    base: const Duration(milliseconds: 280),
+                    child: _buildFeaturedAction(context, l10n, isDermo),
+                  ),
+                  if (goal.goals.isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    Entrance.staggered(
+                      index: 1,
+                      base: const Duration(milliseconds: 280),
+                      child: _buildObjectiveCard(context, l10n, goal.goals),
+                    ),
+                  ],
+                  const SizedBox(height: 28),
+                  Entrance(
+                    delay: const Duration(milliseconds: 320),
+                    child: const SectionHeader(title: 'Explorer'),
+                  ),
+                  const SizedBox(height: 12),
+                  _buildExploreGrid(context, l10n, user, goal, badge),
+                ],
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildPointsCard(
-    UserModel? user,
+  // ---------------------------------------------------------------------
+  // Balance — the glass card on ink. The big number is what can be converted
+  // right now, with its worth in dinars; the two figures below say what is
+  // still waiting for validation and what has been earned overall.
+  // ---------------------------------------------------------------------
+
+  Widget _buildBalanceCard(
+    UserModel user,
     AppLocalizations l10n,
-    RedeemedRewardsProvider redeemedRewards,
-    PluxeeRedemptionProvider pluxeeRedemption,
+    bool isDermo,
   ) {
-    final num totalPointsUtilisables = user?.points ?? 0;
-    final num totalPointsValidated = user?.totalPointsValidated ?? 0;
-    final pendingPoints = pluxeeRedemption.totalPendingPoints;
+    final muted = Colors.white.withValues(alpha: 0.72);
+    final rule = Colors.white.withValues(alpha: 0.14);
+    // Validated points minus those already converted, and minus those held by
+    // a request in progress: the app refuses to convert the latter twice.
+    final available = max(0.0, user.availablePoints);
 
-    final double screenWidth = MediaQuery.of(context).size.width;
-    final double scaleFactor = (screenWidth > 600) ? 1.4 : 1.0;
-
-    return Column(
-      children: [
-        Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                LightModeColors.lightPrimary,
-                LightModeColors.lightSecondary,
-              ],
+    return Sheen(
+      borderRadius: BorderRadius.circular(AppRadii.lg),
+      delay: const Duration(milliseconds: 900),
+      period: const Duration(seconds: 7),
+      intensity: 0.18,
+      child: SoftCard(
+        style: GlassStyle.dark,
+        blur: Glass.frost,
+        shadow: false,
+        radius: AppRadii.lg,
+        // 20 all round: the labels' touch area supplies the missing 8 on top.
+        padding: const EdgeInsets.fromLTRB(22, 12, 22, 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            InfoLabel(
+              label: isDermo
+                  ? l10n.currentPointsBalance.replaceAll('\n', ' ')
+                  : l10n.pluxeePointsAvailable,
+              // Dermo-conseillers have no Pluxee conversion: their
+              // explanations leave it out.
+              info: isDermo
+                  ? l10n.pointsAvailableInfoDermo
+                  : l10n.pointsAvailableInfo,
+              style: AppText.label(size: 13, color: muted, letterSpacing: 0),
+              padding: _infoTouchArea,
             ),
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: LightModeColors.lightPrimary.withValues(alpha: 0.3),
-                blurRadius: 20,
-                offset: const Offset(0, 10),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  CountUp(
+                    value: available,
+                    style: AppText.display(size: 46, color: Colors.white),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'pts',
+                    style: AppText.label(size: 16, color: muted),
+                  ),
+                ],
+              ),
+            ),
+            if (!isDermo) ...[
+              Consumer<PluxeeRedemptionProvider>(
+                builder: (context, pluxee, _) => pluxee.hasConversionRate
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          l10n.dinarEquivalent(
+                            pluxee
+                                .calculatePluxeeCredits(available)
+                                .toStringAsFixed(2),
+                          ),
+                          style: AppText.label(
+                            size: 16,
+                            weight: FontWeight.w700,
+                            color: AppColors.mintBright,
+                            letterSpacing: 0,
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+              if (user.pendingPluxeePoints > 0)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    l10n.pluxeePointsReserved(
+                      formatPoints(user.pendingPluxeePoints),
+                    ),
+                    style: AppText.label(
+                      size: 12,
+                      color: muted,
+                      letterSpacing: 0,
+                    ),
+                  ),
+                ),
+            ],
+            const SizedBox(height: 18),
+            Container(height: 1, color: rule),
+            const SizedBox(height: 16 - _infoTouchTop),
+            // The second stat takes the width its content asks for, between
+            // two fifths and half of the row, and the first one the rest: on a
+            // 360 dp phone that keeps both labels to one line. Narrower still,
+            // a label takes two, and the figures stay level along the bottom.
+            LayoutBuilder(
+              builder: (context, row) => Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Consumer<PendingPointsProvider>(
+                      builder: (context, pending, _) => _balanceStat(
+                        label: l10n.pointsAwaitingValidation,
+                        info: l10n.pointsAwaitingValidationInfo,
+                        value: pending.pendingPoints,
+                        highlight: (pending.pendingPoints ?? 0) > 0,
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 2),
+                    child: Container(width: 1, height: 36, color: rule),
+                  ),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minWidth: row.maxWidth * 0.4,
+                      maxWidth: row.maxWidth * 0.5,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 18),
+                      child: _balanceStat(
+                        label: 'Total cumulé',
+                        info: isDermo
+                            ? l10n.totalPointsInfoDermo
+                            : l10n.totalPointsInfo,
+                        value: user.totalPointsValidated,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (!isDermo) ...[
+              const SizedBox(height: 20),
+              PrimaryButton.coral(
+                label: l10n.redeemYourPoints,
+                icon: Icons.card_giftcard_rounded,
+                onPressed: () => Navigator.pushNamed(context, '/rewards'),
               ),
             ],
-          ),
-          child: Stack(
+          ],
+        ),
+      ),
+    );
+  }
+
+  // The labels of the balance card open an explanation on touch. Their touch
+  // area reaches past the text, into the spacing above and below it.
+  static const double _infoTouchTop = 8;
+  static const _infoTouchArea = EdgeInsets.only(top: _infoTouchTop, bottom: 4);
+
+  Widget _balanceStat({
+    required String label,
+    required String info,
+    required num? value,
+    bool highlight = false,
+  }) {
+    final muted = Colors.white.withValues(alpha: 0.72);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        InfoLabel(
+          label: label,
+          info: info,
+          style: AppText.label(size: 12, color: muted, letterSpacing: 0),
+          padding: _infoTouchArea,
+        ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             children: [
-              // Decorative circles in background
-              Positioned(
-                right: -20,
-                top: -20,
-                child: Container(
-                  width: 100 * scaleFactor,
-                  height: 100 * scaleFactor,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withValues(alpha: 0.1),
-                  ),
+              Text(
+                value == null ? '–' : _formatPoints(value),
+                style: AppText.display(
+                  size: 20,
+                  color: highlight ? AppColors.amber : Colors.white,
                 ),
               ),
-              Positioned(
-                left: -30,
-                bottom: -30,
-                child: Container(
-                  width: 120 * scaleFactor,
-                  height: 120 * scaleFactor,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withValues(alpha: 0.05),
-                  ),
+              const SizedBox(width: 4),
+              Text('pts', style: AppText.label(size: 12, color: muted)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ---------------------------------------------------------------------
+  // Today — the one action of the day, then the objective in progress.
+  // ---------------------------------------------------------------------
+
+  Widget _buildFeaturedAction(
+    BuildContext context,
+    AppLocalizations l10n,
+    bool isDermo,
+  ) {
+    final shortcut = isDermo
+        ? _Shortcut(
+            title: 'Check-in / Check-out',
+            subtitle: 'Démarrer ou clôturer une visite',
+            icon: Icons.pin_drop_rounded,
+            tone: Tone.peach,
+            onTap: () => _handleCheckIn(context),
+          )
+        : _Shortcut(
+            title: l10n.manualSale,
+            subtitle: 'Enregistrer une vente',
+            icon: Icons.shopping_cart_rounded,
+            tone: Tone.peach,
+            onTap: () => Navigator.pushNamed(context, '/manual-sale'),
+          );
+
+    return SoftCard(
+      onTap: shortcut.onTap,
+      semanticLabel: shortcut.title,
+      tint: AppColors.peachTint,
+      padding: const EdgeInsets.fromLTRB(18, 16, 14, 16),
+      child: Row(
+        children: [
+          BlisterIcon(icon: shortcut.icon, tone: shortcut.tone, size: 52),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  shortcut.title.replaceAll('\n', ' '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.display(size: 18),
                 ),
+                const SizedBox(height: 2),
+                Text(
+                  shortcut.subtitle!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.body(size: 13, color: AppColors.textMuted),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              boxShadow: AppShadows.card,
+            ),
+            child: Icon(
+              Icons.arrow_forward_rounded,
+              size: 20,
+              color: shortcut.tone.deep,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The objective closest to done among those still in progress, else the
+  /// first one. Shows how far along you are and when it ends.
+  Widget _buildObjectiveCard(
+    BuildContext context,
+    AppLocalizations l10n,
+    List<Goal> goals,
+  ) {
+    Goal current = goals.first;
+    double ratioOf(Goal g) {
+      final target = g.targetValue.toDouble();
+      if (target <= 0) return 0;
+      final done = (g.userProgress?.progressValue ?? 0).toDouble();
+      return (done / target).clamp(0.0, 1.0);
+    }
+
+    final open = goals.where((g) => g.userProgress?.status != 'completed');
+    if (open.isNotEmpty) {
+      current = open.reduce((a, b) => ratioOf(a) >= ratioOf(b) ? a : b);
+    }
+
+    final done = (current.userProgress?.progressValue ?? 0);
+    final target = current.targetValue;
+    final isCompleted = current.userProgress?.status == 'completed';
+    final tone = isCompleted ? Tone.mint : Tone.coral;
+    final isRevenue = current.metric == 'revenue';
+    final unit = isRevenue ? ' TND' : '';
+
+    return SoftCard(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const GoalsScreen()),
+      ),
+      semanticLabel: current.title,
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              TintIcon(
+                icon: isRevenue
+                    ? Icons.payments_rounded
+                    : Icons.flag_rounded,
+                tone: tone,
+                size: 44,
               ),
-              // Main content
-              Padding(
-                padding: EdgeInsets.all(24 * scaleFactor),
-                child: Row(
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Total points cumules section (left side)
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              'TOTAL POINTS CUMULÉS ',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 11 * scaleFactor,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: 16 * scaleFactor),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.baseline,
-                            textBaseline: TextBaseline.alphabetic,
-                            children: [
-                              Text(
-                                _formatPoints(totalPointsValidated),
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 32 * scaleFactor,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -1,
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 6),
-                                child: Text(
-                                  'pts',
-                                  style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.9),
-                                    fontSize: 16 * scaleFactor,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                    Text(
+                      isCompleted ? 'Objectif atteint' : 'Objectif en cours',
+                      style: AppText.label(
+                        size: 12,
+                        color: AppColors.textMuted,
+                        letterSpacing: 0,
                       ),
                     ),
-                    // Vertical divider
-                    Container(
-                      width: 1,
-                      height: 80 * scaleFactor,
-                      margin: EdgeInsets.symmetric(horizontal: 16 * scaleFactor),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.white.withValues(alpha: 0),
-                            Colors.white.withValues(alpha: 0.3),
-                            Colors.white.withValues(alpha: 0),
-                          ],
-                        ),
-                      ),
-                    ),
-                    // Current balance section (right side)
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              l10n.currentPointsBalance.toUpperCase(),
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 11 * scaleFactor,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: 16 * scaleFactor),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.baseline,
-                            textBaseline: TextBaseline.alphabetic,
-                            children: [
-                              Text(
-                                _formatPoints(totalPointsUtilisables),
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 32 * scaleFactor,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -1,
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 6),
-                                child: Text(
-                                  'pts',
-                                  style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.9),
-                                    fontSize: 16 * scaleFactor,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                    const SizedBox(height: 2),
+                    Text(
+                      current.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.display(size: 16),
                     ),
                   ],
                 ),
               ),
+              const SizedBox(width: 8),
+              TonePill(
+                label: current.rewardText,
+                tone: Tone.amber,
+                icon: Icons.star_rounded,
+              ),
             ],
           ),
-        ),
-        if (pendingPoints > 0) ...[
-          const SizedBox(height: 12),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: LightModeColors.lightOutlineVariant),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFEF3C7),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(
-                    Icons.hourglass_empty_rounded,
-                    color: Color(0xFFD97706),
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Points en attente',
-                        style: TextStyle(
-                          color: Color(0xFF6B7280),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '$pendingPoints points',
-                        style: const TextStyle(
-                          color: LightModeColors.dashboardTextPrimary,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-        if (user?.role != 'Dermo-conseiller') ...[
           const SizedBox(height: 16),
-          _buildRedeemButton(context, l10n),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildRedeemButton(BuildContext context, AppLocalizations l10n) {
-    return Container(
-      width: double.infinity,
-      height: 56,
-      decoration: BoxDecoration(
-        color: LightModeColors.lightError,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          onTap: () {
-            Navigator.pushNamed(context, '/rewards');
-          },
-          borderRadius: BorderRadius.circular(16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          CapsuleProgress(
+            value: ratioOf(current),
+            tone: tone,
+            height: 10,
+          ),
+          const SizedBox(height: 10),
+          Row(
             children: [
-              const Icon(
-                Icons.card_giftcard_rounded,
-                color: Colors.white,
-                size: 22,
-              ),
-              const SizedBox(width: 12),
-              Text(
-                l10n.redeemYourPoints,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
+              Expanded(
+                child: Text(
+                  '${formatPoints(done.toInt())} / ${formatPoints(target.toInt())}$unit',
+                  style: AppText.label(
+                    size: 13,
+                    weight: FontWeight.w700,
+                    color: AppColors.text,
+                  ),
                 ),
+              ),
+              Text(
+                current.getTimeRemaining(l10n),
+                style: AppText.label(size: 12, color: AppColors.textMuted),
               ),
             ],
           ),
-        ),
+        ],
       ),
     );
   }
 
-  Widget _buildDashboardGrid(
+  // ---------------------------------------------------------------------
+  // Explore — secondary destinations in a two-column grid.
+  // ---------------------------------------------------------------------
+
+  Widget _buildExploreGrid(
     BuildContext context,
     AppLocalizations l10n,
     UserModel user,
-    LeaderboardProvider leaderboard,
     GoalProvider goal,
     BadgeProvider badge,
-    RedeemedRewardsProvider redeemedRewards,
   ) {
-    return GridView.count(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisCount: 2,
-      crossAxisSpacing: 16,
-      mainAxisSpacing: 16,
-      childAspectRatio: 1.0,
-      children: [
-        if (user.role == 'Dermo-conseiller') _buildCheckInCard(context),
-        if (user.role != 'Dermo-conseiller')
-          _buildManualSaleCard(context, l10n),
-        _buildLeaderboardCard(context, l10n),
-        _buildGoalsCard(context, l10n),
-        if (user.role != 'Dermo-conseiller')
-          _buildBadgesCard(context, l10n),
-        _buildChallengesCard(context, l10n),
-      ],
-    );
-  }
+    final isDermo = user.role == 'Dermo-conseiller';
+    final awarded = badge.badges.where((b) => b.isAwarded).length;
 
-  Widget _buildManualSaleCard(BuildContext context, AppLocalizations l10n) {
-    final double screenWidth = MediaQuery.of(context).size.width;
-    final double scaleFactor = (screenWidth > 600) ? 1.4 : 1.0;
-    final double iconSize = 40 * scaleFactor;
-    final double paddingVal = 16 * scaleFactor;
-    final double fontSizeVal = 14 * scaleFactor;
-    final double spacingVal = 12 * scaleFactor;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: LightModeColors.lightOutlineVariant),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          onTap: () {
-            Navigator.pushNamed(context, '/manual-sale');
-          },
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  padding: EdgeInsets.all(paddingVal),
-                  decoration: const BoxDecoration(
-                    color: LightModeColors.warning,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.shopping_cart,
-                    color: Colors.white,
-                    size: iconSize,
-                  ),
-                ),
-                SizedBox(height: spacingVal),
-                Text(
-                  l10n.manualSale,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: fontSizeVal,
-                    fontWeight: FontWeight.bold,
-                    color: LightModeColors.dashboardTextPrimary,
-                  ),
-                ),
-              ],
-            ),
-          ),
+    final items = <_Shortcut>[
+      _Shortcut(
+        title: l10n.performanceTracking,
+        icon: Icons.leaderboard_rounded,
+        tone: Tone.mint,
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const LeaderboardScreen()),
         ),
       ),
-    );
-  }
-
-  Widget _buildLeaderboardCard(BuildContext context, AppLocalizations l10n) {
-    final double screenWidth = MediaQuery.of(context).size.width;
-    final double scaleFactor = (screenWidth > 600) ? 1.4 : 1.0;
-    final double iconSize = 40 * scaleFactor;
-    final double paddingVal = 16 * scaleFactor;
-    final double fontSizeVal = 14 * scaleFactor;
-    final double spacingVal = 12 * scaleFactor;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: LightModeColors.lightOutlineVariant),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const LeaderboardScreen()),
-          ),
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  padding: EdgeInsets.all(paddingVal),
-                  decoration: const BoxDecoration(
-                    color: LightModeColors.success,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.check_circle,
-                    color: Colors.white,
-                    size: iconSize,
-                  ),
-                ),
-                SizedBox(height: spacingVal),
-                Text(
-                  l10n.performanceTracking,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: fontSizeVal,
-                    fontWeight: FontWeight.bold,
-                    color: LightModeColors.dashboardTextPrimary,
-                  ),
-                ),
-              ],
-            ),
-          ),
+      _Shortcut(
+        title: l10n.objectives,
+        icon: Icons.flag_rounded,
+        tone: Tone.coral,
+        chip: goal.goals.isEmpty ? null : '${goal.goals.length}',
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const GoalsScreen()),
         ),
       ),
-    );
-  }
-
-  Widget _buildGoalsCard(BuildContext context, AppLocalizations l10n) {
-    final double screenWidth = MediaQuery.of(context).size.width;
-    final double scaleFactor = (screenWidth > 600) ? 1.4 : 1.0;
-    final double iconSize = 40 * scaleFactor;
-    final double paddingVal = 16 * scaleFactor;
-    final double fontSizeVal = 14 * scaleFactor;
-    final double spacingVal = 12 * scaleFactor;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: LightModeColors.lightOutlineVariant),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const GoalsScreen()),
-          ),
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  padding: EdgeInsets.all(paddingVal),
-                  decoration: BoxDecoration(
-                    color: LightModeColors.lightError,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.flag_circle,
-                    color: Colors.white,
-                    size: iconSize,
-                  ),
-                ),
-                SizedBox(height: spacingVal),
-                Text(
-                  l10n.objectives,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: fontSizeVal,
-                    fontWeight: FontWeight.bold,
-                    color: LightModeColors.dashboardTextPrimary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBadgesCard(BuildContext context, AppLocalizations l10n) {
-    final double screenWidth = MediaQuery.of(context).size.width;
-    final double scaleFactor = (screenWidth > 600) ? 1.4 : 1.0;
-    final double iconSize = 40 * scaleFactor;
-    final double paddingVal = 16 * scaleFactor;
-    final double fontSizeVal = 14 * scaleFactor;
-    final double spacingVal = 12 * scaleFactor;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: LightModeColors.lightOutlineVariant),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
+      if (!isDermo)
+        _Shortcut(
+          title: l10n.lastBadge,
+          icon: Icons.military_tech_rounded,
+          tone: Tone.amber,
+          chip: badge.badges.isEmpty ? null : '$awarded/${badge.badges.length}',
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => const BadgesScreen()),
           ),
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  padding: EdgeInsets.all(paddingVal),
-                  decoration: const BoxDecoration(
-                    color: LightModeColors.lightwarning,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.military_tech,
-                    color: Colors.white,
-                    size: iconSize,
-                  ),
-                ),
-                SizedBox(height: spacingVal),
-                Text(
-                  l10n.lastBadge,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: fontSizeVal,
-                    fontWeight: FontWeight.bold,
-                    color: LightModeColors.dashboardTextPrimary,
-                  ),
-                ),
-              ],
-            ),
-          ),
+        ),
+      _Shortcut(
+        title: 'Challenges',
+        icon: Icons.emoji_events_rounded,
+        tone: Tone.indigo,
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const ChallengesListScreen()),
         ),
       ),
+    ];
+
+    const gap = 12.0;
+    final rows = <Widget>[];
+    for (var i = 0; i < items.length; i += 2) {
+      final pair = items.skip(i).take(2).toList();
+      if (rows.isNotEmpty) rows.add(const SizedBox(height: gap));
+      rows.add(
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: Entrance.staggered(
+                  index: i,
+                  base: const Duration(milliseconds: 360),
+                  child: _ShortcutTile(shortcut: pair[0]),
+                ),
+              ),
+              if (pair.length > 1) ...[
+                const SizedBox(width: gap),
+                Expanded(
+                  child: Entrance.staggered(
+                    index: i + 1,
+                    base: const Duration(milliseconds: 360),
+                    child: _ShortcutTile(shortcut: pair[1]),
+                  ),
+                ),
+              ] else
+                const Expanded(child: SizedBox.shrink()),
+            ],
+          ),
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: rows,
     );
   }
 
-  Widget _buildChallengesCard(BuildContext context, AppLocalizations l10n) {
-    final double screenWidth = MediaQuery.of(context).size.width;
-    final double scaleFactor = (screenWidth > 600) ? 1.4 : 1.0;
-    final double iconSize = 40 * scaleFactor;
-    final double paddingVal = 16 * scaleFactor;
-    final double fontSizeVal = 14 * scaleFactor;
-    final double spacingVal = 12 * scaleFactor;
+  // ---------------------------------------------------------------------
+  // Check-in (dermo-conseiller) — unchanged behaviour.
+  // ---------------------------------------------------------------------
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: LightModeColors.lightOutlineVariant),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const ChallengesListScreen()),
-          ),
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  padding: EdgeInsets.all(paddingVal),
-                  decoration: const BoxDecoration(
-                    color: LightModeColors.lightPrimary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.emoji_events_rounded,
-                    color: Colors.white,
-                    size: iconSize,
-                  ),
-                ),
-                SizedBox(height: spacingVal),
-                Text(
-                  "Challenges",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: fontSizeVal,
-                    fontWeight: FontWeight.bold,
-                    color: LightModeColors.dashboardTextPrimary,
-                  ),
-                ),
-              ],
+  Future<void> _handleCheckIn(BuildContext context) async {
+    final prefs = await SharedPreferences.getInstance();
+    final activeVisitId = prefs.getString('active_visit_id');
+    final activePharId = prefs.getString('active_pharmacy_id');
+    final activePharName = prefs.getString('active_pharmacy_name');
+
+    if (activeVisitId != null &&
+        activePharId != null &&
+        activePharName != null) {
+      if (context.mounted) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => PharmacyProfileScreen(
+              pharmacyId: activePharId,
+              pharmacyName: activePharName,
             ),
           ),
-        ),
-      ),
-    );
+        );
+      }
+      return;
+    }
+
+    if (!context.mounted) return;
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final user = authProvider.userProfile;
+    if (user != null) {
+      try {
+        final activeVisitsQuery = await FirebaseFirestore.instance
+            .collection('visits_history')
+            .where('dermoId', isEqualTo: user.uid)
+            .where('status', isEqualTo: 'active')
+            .get();
+
+        final activeDocs = activeVisitsQuery.docs;
+
+        if (activeDocs.length == 1) {
+          final visitData = activeDocs.first.data();
+          final visitId = visitData['visitId'] ?? activeDocs.first.id;
+          final pharmacyId = visitData['pharmacyId'] ?? '';
+          final pharmacyName = visitData['pharmacyName'] ?? '';
+          final pointOfSale = visitData['pointOfSale'];
+
+          await prefs.setString('active_visit_id', visitId.toString());
+          await prefs.setString('active_pharmacy_id', pharmacyId.toString());
+          await prefs.setString(
+            'active_pharmacy_name',
+            pharmacyName.toString(),
+          );
+          if (pointOfSale != null && pointOfSale.toString().isNotEmpty) {
+            await prefs.setString(
+              'active_point_of_sale',
+              pointOfSale.toString(),
+            );
+          } else {
+            await prefs.remove('active_point_of_sale');
+          }
+
+          if (context.mounted) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => PharmacyProfileScreen(
+                  pharmacyId: pharmacyId.toString(),
+                  pharmacyName: pharmacyName.toString(),
+                ),
+              ),
+            );
+          }
+          return;
+        } else if (activeDocs.length > 1) {
+          if (context.mounted) {
+            showGlassDialog<void>(
+              context: context,
+              child: Builder(
+                builder: (context) => ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Center(
+                        child: BlisterIcon(
+                          icon: Icons.error_outline_rounded,
+                          tone: Tone.coral,
+                          size: 64,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        "Visites actives multiples",
+                        textAlign: TextAlign.center,
+                        style: AppText.display(size: 21),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        "Vous avez plusieurs visites actives enregistrées. Veuillez fermer vos anciennes visites ou contacter votre responsable pour les fermer.",
+                        textAlign: TextAlign.center,
+                        style: AppText.body(
+                          size: 14.5,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      PrimaryButton(
+                        label: "OK",
+                        height: 50,
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }
+          return;
+        }
+      } catch (e) {
+        debugPrint("Error checking active visits: $e");
+      }
+    }
+
+    if (context.mounted) {
+      Navigator.pushNamed(context, '/pharmacy_selection');
+    }
   }
+}
 
-  Widget _buildCheckInCard(BuildContext context) {
-    final double screenWidth = MediaQuery.of(context).size.width;
-    final double scaleFactor = (screenWidth > 600) ? 1.4 : 1.0;
-    final double iconSize = 40 * scaleFactor;
-    final double paddingVal = 16 * scaleFactor;
-    final double fontSizeVal = 14 * scaleFactor;
-    final double spacingVal = 12 * scaleFactor;
+class _Shortcut {
+  final String title;
+  final String? subtitle;
+  final IconData icon;
+  final Tone tone;
+  final String? chip;
+  final VoidCallback onTap;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: LightModeColors.lightOutlineVariant),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
+  const _Shortcut({
+    required this.title,
+    required this.icon,
+    required this.tone,
+    required this.onTap,
+    this.chip,
+    this.subtitle,
+  });
+}
+
+class _ShortcutTile extends StatelessWidget {
+  final _Shortcut shortcut;
+  const _ShortcutTile({required this.shortcut});
+
+  @override
+  Widget build(BuildContext context) {
+    return SoftCard(
+      onTap: shortcut.onTap,
+      semanticLabel: shortcut.title.replaceAll('\n', ' '),
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              BlisterIcon(icon: shortcut.icon, tone: shortcut.tone),
+              const Spacer(),
+              if (shortcut.chip != null)
+                TonePill(label: shortcut.chip!, tone: shortcut.tone),
+            ],
+          ),
+          const SizedBox(height: 22),
+          Text(
+            shortcut.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppText.display(size: 17, height: 1.15),
           ),
         ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          onTap: () async {
-            final prefs = await SharedPreferences.getInstance();
-            final activeVisitId = prefs.getString('active_visit_id');
-            final activePharId = prefs.getString('active_pharmacy_id');
-            final activePharName = prefs.getString('active_pharmacy_name');
-
-            if (activeVisitId != null &&
-                activePharId != null &&
-                activePharName != null) {
-              if (context.mounted) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => PharmacyProfileScreen(
-                      pharmacyId: activePharId,
-                      pharmacyName: activePharName,
-                    ),
-                  ),
-                );
-              }
-              return;
-            }
-
-            final authProvider = Provider.of<AuthProvider>(context, listen: false);
-            final user = authProvider.userProfile;
-            if (user != null) {
-              try {
-                final activeVisitsQuery = await FirebaseFirestore.instance
-                    .collection('visits_history')
-                    .where('dermoId', isEqualTo: user.uid)
-                    .where('status', isEqualTo: 'active')
-                    .get();
-
-                final activeDocs = activeVisitsQuery.docs;
-
-                if (activeDocs.length == 1) {
-                  final visitData = activeDocs.first.data();
-                  final visitId = visitData['visitId'] ?? activeDocs.first.id;
-                  final pharmacyId = visitData['pharmacyId'] ?? '';
-                  final pharmacyName = visitData['pharmacyName'] ?? '';
-                  final pointOfSale = visitData['pointOfSale'];
-
-                  await prefs.setString('active_visit_id', visitId.toString());
-                  await prefs.setString('active_pharmacy_id', pharmacyId.toString());
-                  await prefs.setString('active_pharmacy_name', pharmacyName.toString());
-                  if (pointOfSale != null && pointOfSale.toString().isNotEmpty) {
-                    await prefs.setString('active_point_of_sale', pointOfSale.toString());
-                  } else {
-                    await prefs.remove('active_point_of_sale');
-                  }
-
-                  if (context.mounted) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => PharmacyProfileScreen(
-                          pharmacyId: pharmacyId.toString(),
-                          pharmacyName: pharmacyName.toString(),
-                        ),
-                      ),
-                    );
-                  }
-                  return;
-                } else if (activeDocs.length > 1) {
-                  if (context.mounted) {
-                    showDialog(
-                      context: context,
-                      builder: (context) => AlertDialog(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(28),
-                        ),
-                        backgroundColor: Colors.white,
-                        surfaceTintColor: Colors.white,
-                        contentPadding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
-                        title: Column(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(14),
-                              decoration: const BoxDecoration(
-                                color: LightModeColors.lightErrorContainer,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.error_outline_rounded,
-                                color: LightModeColors.lightError,
-                                size: 36,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            const Text(
-                              "Visites actives multiples",
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: LightModeColors.lightError,
-                              ),
-                            ),
-                          ],
-                        ),
-                        content: const Text(
-                          "Vous avez plusieurs visites actives enregistrées. Veuillez fermer vos anciennes visites ou contacter votre responsable pour les fermer.",
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 14,
-                            height: 1.4,
-                            color: LightModeColors.novoPharmaGray,
-                          ),
-                        ),
-                        actionsPadding: const EdgeInsets.only(right: 16, bottom: 12),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(context),
-                            child: const Text(
-                              "OK",
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: LightModeColors.lightError,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-                  return;
-                }
-              } catch (e) {
-                debugPrint("Error checking active visits: $e");
-              }
-            }
-
-            if (context.mounted) {
-              Navigator.pushNamed(context, '/pharmacy_selection');
-            }
-          },
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  padding: EdgeInsets.all(paddingVal),
-                  decoration: const BoxDecoration(
-                    color: LightModeColors.warning,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.pin_drop_rounded,
-                    color: Colors.white,
-                    size: iconSize,
-                  ),
-                ),
-                SizedBox(height: spacingVal),
-                Text(
-                  "Check-in / Check-out",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: fontSizeVal,
-                    fontWeight: FontWeight.bold,
-                    color: LightModeColors.dashboardTextPrimary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

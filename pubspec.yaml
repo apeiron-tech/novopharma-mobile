@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.3.0+61
+version: 2.0.0+62
 
 environment:
   sdk: ^3.9.0
@@ -73,6 +73,10 @@ dependencies:
   # youtube_player_flutter 10 renders its controls with material_ui; used by
   # lib/widgets/app_youtube_player.dart to give it a matching Theme/Material.
   material_ui: ^1.11.1
+  # Plays Vimeo and other web-hosted videos in the app (lib/screens/video_screen.dart).
+  webview_flutter: ^4.14.1
+  webview_flutter_android: ^4.14.1
+  webview_flutter_wkwebview: ^3.27.2
   flutter_pdfview: ^1.4.0
   flutter_html: ^3.0.0-beta.2
   # Pinned: flutter_html 3.0.0 imports html's private query_selector `matches`,
@@ -97,19 +101,18 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
-    - assets/images/introductionScreen/
     - assets/flags/
     - assets/logo/
     - config.env
 
 flutter_native_splash:
-  color: "#3A39EE"
-  image: assets/logo/splashLogo.png
+  color: "#0F0D45"
+  image: assets/logo/splashMark.png
   
   # Android 12+ parameters
   android_12:
-    color: "#3A39EE"
-    image: assets/logo/splashLogo.png
+    color: "#0F0D45"
+    image: assets/logo/splashMarkAndroid12.png
 
 flutter_icons:
   android: true

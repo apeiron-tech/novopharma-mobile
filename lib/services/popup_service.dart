@@ -1,4 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:novopharma/screens/video_screen.dart';
+import 'package:novopharma/utils/video_source.dart';
 import 'package:novopharma/models/user_model.dart';
 import 'package:novopharma/models/popup_model.dart';
 import 'package:flutter/material.dart';
@@ -200,9 +202,19 @@ class PopupService {
         );
         break;
       default:
-        // Try to launch as URL if it looks like one
-        if (link.startsWith('http') && await canLaunchUrlString(link)) {
+        // A video plays in the app; any other web link opens the browser.
+        if (!link.startsWith('http')) break;
+        final source = VideoSource.parse(link);
+        if (source != null && source.kind != VideoSourceKind.web) {
+          await openVideo(navContext, url: link, title: 'Vidéo');
+          break;
+        }
+        // No canLaunchUrl check: on Android 11+ it answers false for links
+        // the manifest does not declare, and the tap did nothing.
+        try {
           await launchUrlString(link, mode: LaunchMode.externalApplication);
+        } catch (e) {
+          debugPrint('[POPUP] Could not open $link: $e');
         }
     }
   }

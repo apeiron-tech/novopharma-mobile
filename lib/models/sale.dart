@@ -56,6 +56,11 @@ class Sale {
     );
   }
 
+  /// Points of the sales still waiting for validation.
+  static double sumPendingPoints(Iterable<Sale> sales) => sales
+      .where((sale) => sale.status == 'pending')
+      .fold(0.0, (sum, sale) => sum + sale.pointsEarned);
+
   Map<String, dynamic> toFirestore() {
     return {
       'userId': userId,

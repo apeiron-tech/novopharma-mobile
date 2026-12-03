@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:novopharma/models/quiz.dart';
+import 'package:novopharma/models/quiz_granted_points.dart';
 
 class QuizService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -75,12 +78,17 @@ class QuizService {
     }
   }
 
-  Future<void> submitQuiz(
+  /// Records the attempt and credits its points together, and returns the
+  /// attempt. Offline, a commit only completes once the connection is back:
+  /// after [commitTimeout] the write stays queued and the attempt is returned
+  /// anyway.
+  Future<DocumentReference<Map<String, dynamic>>> submitQuiz(
     String userId,
     String quizId,
     int score,
     int pointsEarned, {
     Map<int, List<int>>? selectedAnswers,
+    Duration commitTimeout = const Duration(seconds: 10),
   }) async {
     try {
       final Map<String, dynamic> attemptData = {
@@ -98,19 +106,40 @@ class QuizService {
         attemptData['selectedAnswers'] = formattedAnswers;
       }
 
-      await _firestore
-          .collection('users')
-          .doc(userId)
-          .collection('quizAttempts')
-          .add(attemptData);
-
-      await _firestore.collection('users').doc(userId).update({
-        'points': FieldValue.increment(pointsEarned),
-      });
+      // One batch: the server caps the points when the attempt is created and
+      // takes the excess back, so the credit must never be missing.
+      final userRef = _firestore.collection('users').doc(userId);
+      final attemptRef = userRef.collection('quizAttempts').doc();
+      final batch = _firestore.batch()
+        ..set(attemptRef, attemptData)
+        ..update(userRef, {'points': FieldValue.increment(pointsEarned)});
+      try {
+        await batch.commit().timeout(commitTimeout);
+      } on TimeoutException {
+        // Queued until the connection is back.
+      }
+      return attemptRef;
     } catch (e) {
       print('Error submitting quiz: $e');
       rethrow;
     }
+  }
+
+  /// The points of an attempt as the server settles them.
+  Stream<QuizGrantedPoints> watchGrantedPoints(
+    DocumentReference<Map<String, dynamic>> attemptRef,
+  ) {
+    // Metadata changes tell when the attempt itself has reached the server.
+    return attemptRef
+        .snapshots(includeMetadataChanges: true)
+        .map(
+          (snapshot) => QuizGrantedPoints.fromAttempt(
+            snapshot.data(),
+            isOnServer:
+                !snapshot.metadata.hasPendingWrites &&
+                !snapshot.metadata.isFromCache,
+          ),
+        );
   }
 
   Future<int> getUserAttemptCount(String userId, String quizId) async {
