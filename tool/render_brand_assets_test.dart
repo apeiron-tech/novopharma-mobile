@@ -12,6 +12,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:novopharma/design/brand.dart';
+import 'package:novopharma/design/tokens.dart';
 
 Future<void> _render(
   WidgetTester tester,
@@ -49,20 +50,30 @@ void main() {
       await _render(tester, path, 1024, (c, r) => paintBrandTile(c, r));
     }
 
-    // Capsule mark only, transparent, for ink surfaces.
+    // Ribbon only, transparent, for ink surfaces.
     await _render(
       tester,
       'assets/logo/whiteLogo.png',
       1024,
-      (c, r) => BrandMarkPainter.paintMark(c, r),
+      (c, r) => BrandMonogram.paintGlyph(
+        c,
+        r.deflate(96),
+        color: Colors.white,
+        accent: AppColors.mintBright,
+      ),
     );
 
-    // Capsule mark only, transparent, for light surfaces.
+    // Ribbon only, transparent, for light surfaces.
     await _render(
       tester,
       'assets/logo/blueLogo.png',
       1024,
-      (c, r) => BrandMarkPainter.paintMark(c, r, onDark: false),
+      (c, r) => BrandMonogram.paintGlyph(
+        c,
+        r.deflate(96),
+        color: AppColors.indigo,
+        accent: AppColors.mint,
+      ),
     );
 
     // Native launch screen (source is treated as 4x: a 132pt canvas).

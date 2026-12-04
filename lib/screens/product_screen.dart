@@ -2134,18 +2134,12 @@ class _ProductScreenState extends State<ProductScreen> {
                           },
                         );
                       }
-                      final isEn =
-                          Localizations.localeOf(context).languageCode == 'en';
                       if (user == null) {
                         return EmptyState(
                           icon: Icons.person_off_rounded,
                           tone: Tone.coral,
-                          title: isEn
-                              ? 'Could not load your user profile.'
-                              : 'Impossible de charger votre profil.',
-                          message: isEn
-                              ? 'Please check your connection and try again.'
-                              : 'Vérifiez votre connexion et réessayez.',
+                          title: 'Impossible de charger votre profil.',
+                          message: 'Vérifiez votre connexion et réessayez.',
                         );
                       }
                       // User loaded but the linked pharmacy is missing, deleted or
@@ -2153,12 +2147,8 @@ class _ProductScreenState extends State<ProductScreen> {
                       return EmptyState(
                         icon: Icons.store_rounded,
                         tone: Tone.coral,
-                        title: isEn
-                            ? 'Your account is not linked to an active pharmacy.'
-                            : "Votre compte n'est lié à aucune pharmacie active.",
-                        message: isEn
-                            ? 'Please contact your administrator.'
-                            : 'Veuillez contacter votre administrateur.',
+                        title: "Votre compte n'est lié à aucune pharmacie active.",
+                        message: 'Veuillez contacter votre administrateur.',
                       );
                     }
 

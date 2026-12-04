@@ -2,7 +2,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:novopharma/controllers/auth_provider.dart';
-import 'package:novopharma/controllers/locale_provider.dart';
 import 'package:novopharma/design/design.dart';
 import 'package:novopharma/screens/signup_screen.dart';
 import 'package:novopharma/screens/forgot_password_screen.dart';
@@ -98,12 +97,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           children: [
                             Entrance(
                               offset: const Offset(0, -10),
-                              child: Row(
-                                children: const [
-                                  BrandLogo(height: 38),
-                                  Spacer(),
-                                  _LanguageSwitch(),
-                                ],
+                              child: const Align(
+                                alignment: Alignment.centerLeft,
+                                child: BrandLogo(height: 38),
                               ),
                             ),
                             const SizedBox(height: 44),
@@ -365,79 +361,6 @@ class _LoginScreenState extends State<LoginScreen> {
           textAlign: TextAlign.center,
         ),
       ],
-    );
-  }
-}
-
-/// EN / FR switch on glass, with a thumb that slides to the active language.
-class _LanguageSwitch extends StatelessWidget {
-  const _LanguageSwitch();
-
-  @override
-  Widget build(BuildContext context) {
-    return Consumer<LocaleProvider>(
-      builder: (context, localeProvider, child) {
-        final isEnglish = localeProvider.locale?.languageCode == 'en';
-
-        Widget option(String code, bool selected) => Expanded(
-              child: Pressable(
-                pressedScale: 0.94,
-                semanticLabel: code,
-                onTap: () =>
-                    localeProvider.setLocale(Locale(code.toLowerCase())),
-                child: Center(
-                  child: AnimatedDefaultTextStyle(
-                    duration: AppMotion.fast,
-                    style: AppText.label(
-                      size: 13,
-                      weight: FontWeight.w700,
-                      color: selected
-                          ? AppColors.ink
-                          : Colors.white.withValues(alpha: 0.8),
-                    ),
-                    child: Text(code),
-                  ),
-                ),
-              ),
-            );
-
-        return Container(
-          width: 96,
-          height: 40,
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(AppRadii.pill),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
-          ),
-          child: Stack(
-            children: [
-              AnimatedAlign(
-                duration: AppMotion.medium,
-                curve: AppMotion.spring,
-                alignment:
-                    isEnglish ? Alignment.centerLeft : Alignment.centerRight,
-                child: FractionallySizedBox(
-                  widthFactor: 0.5,
-                  heightFactor: 1,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppRadii.pill),
-                    ),
-                  ),
-                ),
-              ),
-              Row(
-                children: [
-                  option('EN', isEnglish),
-                  option('FR', !isEnglish),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
     );
   }
 }

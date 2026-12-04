@@ -1,9 +1,8 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'aurora.dart';
+import 'brand.dart';
 import 'glass.dart';
 import 'motion.dart';
 import 'tokens.dart';
@@ -612,57 +611,9 @@ class TonePill extends StatelessWidget {
   }
 }
 
-/// A two-tone gélule. The brand's smallest unit: used by the loader, the
-/// confetti and anywhere a decorative mark is needed.
-class Capsule extends StatelessWidget {
-  final double width;
-  final double height;
-  final Color left;
-  final Color right;
-
-  const Capsule({
-    super.key,
-    this.width = 44,
-    this.height = 20,
-    this.left = AppColors.indigo,
-    this.right = AppColors.mint,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(height),
-      child: SizedBox(
-        width: width,
-        height: height,
-        child: Stack(
-          children: [
-            Row(
-              children: [
-                Expanded(child: ColoredBox(color: left)),
-                Expanded(child: ColoredBox(color: right)),
-              ],
-            ),
-            Positioned(
-              left: height * 0.3,
-              right: height * 0.3,
-              top: height * 0.16,
-              height: height * 0.22,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.38),
-                  borderRadius: BorderRadius.circular(height),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Loading, in the app's own shape: a capsule that keeps flipping over.
+/// Loading, in the brand's own hand: the N ribbon writes itself, runs off
+/// and starts again. [left] is the ribbon's colour, [right] the colour its
+/// last rise turns to.
 class CapsuleLoader extends StatefulWidget {
   final double size;
   final Color left;
@@ -683,8 +634,11 @@ class _CapsuleLoaderState extends State<CapsuleLoader>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1100),
+    duration: const Duration(milliseconds: 1500),
   )..repeat();
+
+  static const _write = Interval(0, 0.52, curve: Curves.easeOutCubic);
+  static const _leave = Interval(0.5, 1, curve: Curves.easeInCubic);
 
   @override
   void dispose() {
@@ -698,20 +652,25 @@ class _CapsuleLoaderState extends State<CapsuleLoader>
       label: MaterialLocalizations.of(context).refreshIndicatorSemanticLabel,
       child: SizedBox.square(
         dimension: widget.size,
-        child: Center(
-          child: AnimatedBuilder(
-            animation: _controller,
-            builder: (context, child) {
-              final t = Curves.easeInOutBack.transform(_controller.value);
-              return Transform.rotate(angle: t * math.pi, child: child);
-            },
-            child: Capsule(
-              width: widget.size,
-              height: widget.size * 0.44,
-              left: widget.left,
-              right: widget.right,
+        child: Stack(
+          children: [
+            // The whole ribbon, faint, so the shape never leaves.
+            BrandGlyph(
+              size: widget.size,
+              color: widget.left.withValues(alpha: widget.left.a * 0.16),
+              accent: widget.right.withValues(alpha: widget.right.a * 0.16),
             ),
-          ),
+            AnimatedBuilder(
+              animation: _controller,
+              builder: (context, _) => BrandGlyph(
+                size: widget.size,
+                color: widget.left,
+                accent: widget.right,
+                from: _leave.transform(_controller.value),
+                to: _write.transform(_controller.value),
+              ),
+            ),
+          ],
         ),
       ),
     );

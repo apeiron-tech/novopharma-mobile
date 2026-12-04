@@ -47,7 +47,7 @@ void main() {
       WidgetTester tester, {
       bool watch = true,
       int pointsEarned = 50,
-      String locale = 'en',
+      String locale = 'fr',
     }) async {
       final controller = StreamController<QuizGrantedPoints>();
       await tester.pumpWidget(
@@ -98,7 +98,7 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
-      expect(find.text('Score obtenu 20 points !'), findsOneWidget);
+      expect(find.text('Bravo, vous avez gagné 20 points au quiz !'), findsOneWidget);
       expect(find.textContaining('20 points sur 50'), findsOneWidget);
       await close(tester);
     });
@@ -110,8 +110,8 @@ void main() {
       controller.add(const QuizGrantedPoints(points: 50));
       await tester.pump(const Duration(seconds: 10));
       await tester.pump();
-      expect(find.text('Score obtained 50 points!'), findsOneWidget);
-      expect(find.textContaining('limit reached'), findsNothing);
+      expect(find.text('Bravo, vous avez gagné 50 points au quiz !'), findsOneWidget);
+      expect(find.textContaining('Plafond'), findsNothing);
       await close(tester);
     });
 
@@ -120,13 +120,13 @@ void main() {
       controller.add(const QuizGrantedPoints());
       await tester.pump(const Duration(seconds: 10));
       await tester.pump();
-      expect(find.text('Points awaiting confirmation'), findsOneWidget);
+      expect(find.text('Points en attente de confirmation'), findsOneWidget);
       await close(tester);
     });
 
     testWidgets('does not wait without points', (tester) async {
       await open(tester, watch: false, pointsEarned: 0);
-      expect(find.text('Score obtained 0 points!'), findsOneWidget);
+      expect(find.text('Aucun point gagné sur ce quiz'), findsOneWidget);
       await close(tester);
     });
   });

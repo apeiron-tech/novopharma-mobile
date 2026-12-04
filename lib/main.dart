@@ -18,7 +18,6 @@ import 'package:novopharma/controllers/pluxee_redemption_provider.dart';
 import 'package:novopharma/controllers/leaderboard_provider.dart';
 import 'package:novopharma/controllers/sales_history_provider.dart';
 import 'package:novopharma/controllers/scan_provider.dart';
-import 'package:novopharma/controllers/locale_provider.dart';
 import 'package:novopharma/controllers/formation_provider.dart';
 import 'package:novopharma/controllers/actualite_provider.dart';
 import 'package:novopharma/controllers/notification_provider.dart';
@@ -124,7 +123,6 @@ void main() async {
         ChangeNotifierProvider(create: (_) => QuizProvider()),
         ChangeNotifierProvider(create: (_) => ScanProvider()),
         ChangeNotifierProvider(create: (_) => SalesHistoryProvider()),
-        ChangeNotifierProvider(create: (_) => LocaleProvider()),
         ChangeNotifierProvider(create: (_) => RewardsController()),
         ChangeNotifierProvider(create: (_) => FormationProvider()),
         ChangeNotifierProvider(create: (_) => ActualiteProvider()),
@@ -165,8 +163,6 @@ class NovoPharmaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final localeProvider = Provider.of<LocaleProvider>(context);
-
     return MaterialApp(
       navigatorKey: appNavigatorKey,
       title: 'MyChallenge',
@@ -181,7 +177,7 @@ class NovoPharmaApp extends StatelessWidget {
         mui.GlobalMaterialLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      locale: localeProvider.locale,
+      locale: const Locale('fr'),
       home: const SplashScreen(),
       navigatorObservers: [routeObserver],
       onGenerateRoute: (settings) {

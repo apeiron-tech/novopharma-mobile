@@ -477,12 +477,7 @@ class _PluxeeRedemptionScreenState extends State<PluxeeRedemptionScreen> {
                                   _buildInfoStep('2', l10n.submitForReview),
                                   _buildInfoStep(
                                     '3',
-                                    Localizations.localeOf(
-                                              context,
-                                            ).languageCode ==
-                                            'fr'
-                                        ? 'Votre demande sera prise en charge et une réponse vous sera communiquée sous 72 heures ouvrées.'
-                                        : 'Your request will be processed and a response will be provided within 72 business hours.',
+                                    'Votre demande sera prise en charge et une réponse vous sera communiquée sous 72 heures ouvrées.',
                                   ),
                                 ],
                               ),

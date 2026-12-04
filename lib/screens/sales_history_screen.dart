@@ -881,7 +881,7 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
     final isPending = sale.status == 'pending';
     final hasBrand = sale.productBrandSnapshot != null &&
         sale.productBrandSnapshot!.trim().isNotEmpty;
-    final qtyPrefix = Localizations.localeOf(context).languageCode == 'en' ? 'Qty' : 'Qté';
+    const qtyPrefix = 'Qté';
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),

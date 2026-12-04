@@ -10,7 +10,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:novopharma/screens/change_password_screen.dart';
 import 'package:provider/provider.dart';
-import 'package:novopharma/controllers/locale_provider.dart';
 import 'package:novopharma/generated/l10n/app_localizations.dart';
 import 'package:novopharma/screens/badges_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -308,9 +307,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildAppBar(BuildContext context, AppLocalizations l10n) {
-    final localeProvider = Provider.of<LocaleProvider>(context);
-    final currentLang = localeProvider.locale?.languageCode ?? 'en';
-
     return Row(
       children: [
         GlassIconButton(
@@ -327,39 +323,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: AppText.display(size: 19, color: Colors.white, height: 1.12),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Pressable(
-          pressedScale: 0.94,
-          onTap: () {
-            localeProvider.toggleLocale();
-          },
-          child: Glass(
-            style: GlassStyle.dark,
-            shadow: false,
-            height: 44,
-            borderRadius: BorderRadius.circular(AppRadii.pill),
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.language_rounded,
-                  size: 19,
-                  color: Colors.white,
-                ),
-                const SizedBox(width: 7),
-                Text(
-                  currentLang == 'en' ? 'EN' : 'FR',
-                  style: AppText.label(
-                    size: 13.5,
-                    weight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-              ],
-            ),
           ),
         ),
       ],

@@ -9,7 +9,7 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get welcomeBack => 'Bon retour';
+  String get welcomeBack => 'Welcome';
 
   @override
   String get signInToAccessAccount =>
@@ -782,8 +782,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String youEarnedPoints(Object points) {
-    return 'Score obtenu $points points !';
+    return 'Bravo, vous avez gagné $points points au quiz !';
   }
+
+  @override
+  String get quizNoPointsEarned => 'Aucun point gagné sur ce quiz';
 
   @override
   String questionNumber(Object number, Object text) {

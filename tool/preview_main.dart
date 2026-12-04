@@ -6,7 +6,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:novopharma/controllers/auth_provider.dart';
-import 'package:novopharma/controllers/locale_provider.dart';
 import 'package:novopharma/firebase_options.dart';
 import 'package:novopharma/generated/l10n/app_localizations.dart';
 import 'package:novopharma/screens/forgot_password_screen.dart';
@@ -28,7 +27,6 @@ Future<void> main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider()),
-        ChangeNotifierProvider(create: (_) => LocaleProvider()),
       ],
       child: Builder(
         builder: (context) => MaterialApp(
@@ -36,7 +34,7 @@ Future<void> main() async {
           theme: lightTheme,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          locale: Provider.of<LocaleProvider>(context).locale,
+          locale: const Locale('fr'),
           home: const _Menu(),
         ),
       ),

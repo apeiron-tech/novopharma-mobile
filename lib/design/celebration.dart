@@ -3,9 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'brand.dart';
 import 'tokens.dart';
 
-/// Showers the screen with tiny capsules. For wins that were earned: a quiz
+/// Showers the screen with tiny N ribbons. For wins that were earned: a quiz
 /// passed, a badge unlocked, points converted. Does nothing when the person
 /// asked for reduced motion.
 void celebrate(BuildContext context, {int pieces = 70}) {
@@ -58,7 +59,7 @@ class _CapsuleShowerState extends State<_CapsuleShower>
         drift: (random.nextDouble() - 0.5) * 0.3,
         spin: (random.nextDouble() - 0.5) * 14,
         phase: random.nextDouble() * math.pi * 2,
-        length: 14 + random.nextDouble() * 12,
+        length: 18 + random.nextDouble() * 14,
         a: pair[0],
         b: pair[1],
       );
@@ -106,6 +107,16 @@ class _ShowerPainter extends CustomPainter {
   final List<_Piece> pieces;
   _ShowerPainter(this.animation, this.pieces) : super(repaint: animation);
 
+  // The glyph in a unit box, and its last rise on its own for the second
+  // colour. Built once; every piece is a scaled copy.
+  static final Path _ribbon = BrandMonogram.glyph(
+    Rect.fromCenter(center: Offset.zero, width: 1, height: 1),
+  );
+  static final Path _rise = () {
+    final metric = _ribbon.computeMetrics().first;
+    return metric.extractPath(metric.length * 0.7, metric.length);
+  }();
+
   @override
   void paint(Canvas canvas, Size size) {
     final time = animation.value;
@@ -119,26 +130,19 @@ class _ShowerPainter extends CustomPainter {
           (size.height + 80) * fall * 0.5;
       if (y > size.height + 40) continue;
       final opacity = t > 0.8 ? (1 - t) / 0.2 : 1.0;
-      final thickness = p.length * 0.42;
+      final stroke = Paint()
+        ..isAntiAlias = true
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.16
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round;
 
       canvas.save();
       canvas.translate(x, y);
       canvas.rotate(p.phase + p.spin * t);
-      final rect = Rect.fromCenter(
-        center: Offset.zero,
-        width: p.length,
-        height: thickness,
-      );
-      final capsule = RRect.fromRectAndRadius(rect, Radius.circular(thickness));
-      canvas.clipRRect(capsule);
-      canvas.drawRect(
-        Rect.fromLTRB(rect.left, rect.top, 0, rect.bottom),
-        Paint()..color = p.a.withValues(alpha: opacity),
-      );
-      canvas.drawRect(
-        Rect.fromLTRB(0, rect.top, rect.right, rect.bottom),
-        Paint()..color = p.b.withValues(alpha: opacity),
-      );
+      canvas.scale(p.length);
+      canvas.drawPath(_ribbon, stroke..color = p.a.withValues(alpha: opacity));
+      canvas.drawPath(_rise, stroke..color = p.b.withValues(alpha: opacity));
       canvas.restore();
     }
   }

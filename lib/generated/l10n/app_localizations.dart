@@ -5,7 +5,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
-import 'app_localizations_en.dart';
 import 'app_localizations_fr.dart';
 
 // ignore_for_file: type=lint
@@ -93,1887 +92,1890 @@ abstract class AppLocalizations {
       ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('en'),
-    Locale('fr'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('fr')];
 
   /// No description provided for @welcomeBack.
   ///
-  /// In en, this message translates to:
-  /// **'Welcome back'**
+  /// In fr, this message translates to:
+  /// **'Welcome'**
   String get welcomeBack;
 
   /// No description provided for @signInToAccessAccount.
   ///
-  /// In en, this message translates to:
-  /// **'Sign in to access your account'**
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour accéder à votre compte'**
   String get signInToAccessAccount;
 
   /// No description provided for @email.
   ///
-  /// In en, this message translates to:
-  /// **'Email'**
+  /// In fr, this message translates to:
+  /// **'E-mail'**
   String get email;
 
   /// No description provided for @password.
   ///
-  /// In en, this message translates to:
-  /// **'Password'**
+  /// In fr, this message translates to:
+  /// **'Mot de passe'**
   String get password;
 
   /// No description provided for @rememberMe.
   ///
-  /// In en, this message translates to:
-  /// **'Remember me'**
+  /// In fr, this message translates to:
+  /// **'Se souvenir de moi'**
   String get rememberMe;
 
   /// No description provided for @forgotPassword.
   ///
-  /// In en, this message translates to:
-  /// **'Forgot password?'**
+  /// In fr, this message translates to:
+  /// **'Mot de passe oublié?'**
   String get forgotPassword;
 
   /// No description provided for @signIn.
   ///
-  /// In en, this message translates to:
-  /// **'Sign in'**
+  /// In fr, this message translates to:
+  /// **'Se connecter'**
   String get signIn;
 
   /// No description provided for @dontHaveAnAccount.
   ///
-  /// In en, this message translates to:
-  /// **'Don\'t have an account? '**
+  /// In fr, this message translates to:
+  /// **'Vous n\'avez pas de compte? '**
   String get dontHaveAnAccount;
 
   /// No description provided for @signUp.
   ///
-  /// In en, this message translates to:
-  /// **'Sign up'**
+  /// In fr, this message translates to:
+  /// **'S\'inscrire'**
   String get signUp;
 
   /// No description provided for @createAccount.
   ///
-  /// In en, this message translates to:
-  /// **'Create Account'**
+  /// In fr, this message translates to:
+  /// **'Créer un compte'**
   String get createAccount;
 
   /// No description provided for @joinCommunity.
   ///
-  /// In en, this message translates to:
-  /// **'Join the pharmacy rewards community'**
+  /// In fr, this message translates to:
+  /// **'Rejoignez la communauté des récompenses de la pharmacie'**
   String get joinCommunity;
 
   /// No description provided for @uploadProfilePicture.
   ///
-  /// In en, this message translates to:
-  /// **'Upload Profile Picture'**
+  /// In fr, this message translates to:
+  /// **'Télécharger une photo de profil'**
   String get uploadProfilePicture;
 
   /// No description provided for @allFieldsRequired.
   ///
-  /// In en, this message translates to:
-  /// **'* All fields are required'**
+  /// In fr, this message translates to:
+  /// **'* Tous les champs sont obligatoires'**
   String get allFieldsRequired;
 
   /// No description provided for @firstName.
   ///
-  /// In en, this message translates to:
-  /// **'First Name'**
+  /// In fr, this message translates to:
+  /// **'Prénom'**
   String get firstName;
 
   /// No description provided for @lastName.
   ///
-  /// In en, this message translates to:
-  /// **'Last Name'**
+  /// In fr, this message translates to:
+  /// **'Nom de famille'**
   String get lastName;
 
   /// No description provided for @emailAddress.
   ///
-  /// In en, this message translates to:
-  /// **'Email Address'**
+  /// In fr, this message translates to:
+  /// **'Adresse e-mail'**
   String get emailAddress;
 
   /// No description provided for @phoneNumber.
   ///
-  /// In en, this message translates to:
-  /// **'Phone Number'**
+  /// In fr, this message translates to:
+  /// **'Numéro de téléphone'**
   String get phoneNumber;
 
   /// No description provided for @dateOfBirth.
   ///
-  /// In en, this message translates to:
-  /// **'Date of Birth'**
+  /// In fr, this message translates to:
+  /// **'Date de naissance'**
   String get dateOfBirth;
 
   /// No description provided for @yourPharmacy.
   ///
-  /// In en, this message translates to:
-  /// **'Your Pharmacy'**
+  /// In fr, this message translates to:
+  /// **'Votre pharmacie'**
   String get yourPharmacy;
 
   /// No description provided for @pointOfSale.
   ///
-  /// In en, this message translates to:
-  /// **'Point of Sale'**
+  /// In fr, this message translates to:
+  /// **'Point de vente'**
   String get pointOfSale;
 
   /// No description provided for @confirmPassword.
   ///
-  /// In en, this message translates to:
-  /// **'Confirm Password'**
+  /// In fr, this message translates to:
+  /// **'Confirmez le mot de passe'**
   String get confirmPassword;
 
   /// No description provided for @agreeToTerms.
   ///
-  /// In en, this message translates to:
-  /// **'I agree to the Terms of Service and Privacy Policy'**
+  /// In fr, this message translates to:
+  /// **'J\'accepte les conditions d\'utilisation et la politique de confidentialité'**
   String get agreeToTerms;
 
   /// No description provided for @iAccept.
   ///
-  /// In en, this message translates to:
-  /// **'I accept '**
+  /// In fr, this message translates to:
+  /// **'J\'accepte '**
   String get iAccept;
 
   /// No description provided for @byContinuingYouAgree.
   ///
-  /// In en, this message translates to:
-  /// **'By continuing, you agree to '**
+  /// In fr, this message translates to:
+  /// **'En continuant, vous acceptez '**
   String get byContinuingYouAgree;
 
   /// No description provided for @termsAndPrivacy.
   ///
-  /// In en, this message translates to:
-  /// **'Terms of Use and Privacy Policy'**
+  /// In fr, this message translates to:
+  /// **'les conditions d\'utilisation et la politique de confidentialité'**
   String get termsAndPrivacy;
 
   /// No description provided for @alreadyHaveAccount.
   ///
-  /// In en, this message translates to:
-  /// **'Already have an account? '**
+  /// In fr, this message translates to:
+  /// **'Vous avez déjà un compte? '**
   String get alreadyHaveAccount;
 
   /// No description provided for @selectYourPharmacy.
   ///
-  /// In en, this message translates to:
-  /// **'Select your pharmacy'**
+  /// In fr, this message translates to:
+  /// **'Sélectionnez votre pharmacie'**
   String get selectYourPharmacy;
 
   /// No description provided for @selectYourCity.
   ///
-  /// In en, this message translates to:
-  /// **'Select your city'**
+  /// In fr, this message translates to:
+  /// **'Sélectionnez votre ville'**
   String get selectYourCity;
 
   /// No description provided for @pleaseSelectPharmacy.
   ///
-  /// In en, this message translates to:
-  /// **'Please select a pharmacy'**
+  /// In fr, this message translates to:
+  /// **'Veuillez sélectionner une pharmacie'**
   String get pleaseSelectPharmacy;
 
   /// No description provided for @resetPassword.
   ///
-  /// In en, this message translates to:
-  /// **'Reset Password'**
+  /// In fr, this message translates to:
+  /// **'Réinitialiser le mot de passe'**
   String get resetPassword;
 
   /// No description provided for @resetPasswordInstructions.
   ///
-  /// In en, this message translates to:
-  /// **'Enter your email address and we\'ll send you a link to reset your password.'**
+  /// In fr, this message translates to:
+  /// **'Entrez votre adresse e-mail et nous vous enverrons un lien pour réinitialiser votre mot de passe.'**
   String get resetPasswordInstructions;
 
   /// No description provided for @sendResetLink.
   ///
-  /// In en, this message translates to:
-  /// **'Send Reset Link'**
+  /// In fr, this message translates to:
+  /// **'Envoyer le lien de réinitialisation'**
   String get sendResetLink;
 
   /// No description provided for @checkYourEmail.
   ///
-  /// In en, this message translates to:
-  /// **'Check Your Email'**
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre e-mail'**
   String get checkYourEmail;
 
   /// No description provided for @passwordResetLinkSent.
   ///
-  /// In en, this message translates to:
-  /// **'We\'ve sent a password reset link to:'**
+  /// In fr, this message translates to:
+  /// **'Nous avons envoyé un lien de réinitialisation de mot de passe à :'**
   String get passwordResetLinkSent;
 
   /// No description provided for @passwordResetExpiration.
   ///
-  /// In en, this message translates to:
-  /// **'Check your email and click the link to reset your password. The link will expire in 24 hours.'**
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre e-mail et cliquez sur le lien pour réinitialiser votre mot de passe. Le lien expirera dans 24 heures.'**
   String get passwordResetExpiration;
 
   /// No description provided for @sendAgain.
   ///
-  /// In en, this message translates to:
-  /// **'Send Again'**
+  /// In fr, this message translates to:
+  /// **'Renvoyer'**
   String get sendAgain;
 
   /// No description provided for @backToSignIn.
   ///
-  /// In en, this message translates to:
-  /// **'Back to Sign In'**
+  /// In fr, this message translates to:
+  /// **'Retour à la connexion'**
   String get backToSignIn;
 
   /// No description provided for @accountPendingApproval.
   ///
-  /// In en, this message translates to:
-  /// **'Account Pending Approval'**
+  /// In fr, this message translates to:
+  /// **'Compte en attente d\'approbation'**
   String get accountPendingApproval;
 
   /// No description provided for @accountPendingApprovalMessage.
   ///
-  /// In en, this message translates to:
-  /// **'Your account has been created successfully and is waiting for an administrator to approve it. Please check back later.'**
+  /// In fr, this message translates to:
+  /// **'Votre compte a été créé avec succès et est en attente d\'approbation par un administrateur. Veuillez revenir plus tard.'**
   String get accountPendingApprovalMessage;
 
   /// No description provided for @logOut.
   ///
-  /// In en, this message translates to:
-  /// **'Log Out'**
+  /// In fr, this message translates to:
+  /// **'Se déconnecter'**
   String get logOut;
 
   /// No description provided for @welcome.
   ///
-  /// In en, this message translates to:
-  /// **'Welcome'**
+  /// In fr, this message translates to:
+  /// **'Bienvenue'**
   String get welcome;
 
   /// No description provided for @totalPoints.
   ///
-  /// In en, this message translates to:
-  /// **'TOTAL POINTS'**
+  /// In fr, this message translates to:
+  /// **'POINTS TOTAUX'**
   String get totalPoints;
 
   /// No description provided for @currentBalance.
   ///
-  /// In en, this message translates to:
-  /// **'current balance'**
+  /// In fr, this message translates to:
+  /// **'solde actuel'**
   String get currentBalance;
 
   /// No description provided for @points.
   ///
-  /// In en, this message translates to:
+  /// In fr, this message translates to:
   /// **'Points'**
   String get points;
 
   /// No description provided for @usablePoints.
   ///
-  /// In en, this message translates to:
-  /// **'Usable points'**
+  /// In fr, this message translates to:
+  /// **'Points utilisables'**
   String get usablePoints;
 
   /// No description provided for @rank.
   ///
-  /// In en, this message translates to:
-  /// **'RANK'**
+  /// In fr, this message translates to:
+  /// **'RANG'**
   String get rank;
 
   /// No description provided for @badges.
   ///
-  /// In en, this message translates to:
+  /// In fr, this message translates to:
   /// **'BADGES'**
   String get badges;
 
   /// No description provided for @challenges.
   ///
-  /// In en, this message translates to:
-  /// **'CHALLENGES'**
+  /// In fr, this message translates to:
+  /// **'DÉFIS'**
   String get challenges;
 
   /// No description provided for @goals.
   ///
-  /// In en, this message translates to:
-  /// **'Goals'**
+  /// In fr, this message translates to:
+  /// **'Objectifs'**
   String get goals;
 
   /// No description provided for @weeklyQuiz.
   ///
-  /// In en, this message translates to:
-  /// **'Weekly Quiz'**
+  /// In fr, this message translates to:
+  /// **'Quiz de la semaine'**
   String get weeklyQuiz;
 
   /// No description provided for @testYourKnowledge.
   ///
-  /// In en, this message translates to:
-  /// **'Test your pharmaceutical knowledge'**
+  /// In fr, this message translates to:
+  /// **'Testez vos connaissances pharmaceutiques'**
   String get testYourKnowledge;
 
   /// No description provided for @takeQuiz.
   ///
-  /// In en, this message translates to:
-  /// **'Take Quiz'**
+  /// In fr, this message translates to:
+  /// **'Faire le quiz'**
   String get takeQuiz;
 
   /// No description provided for @activeGoals.
   ///
-  /// In en, this message translates to:
-  /// **'Active Goals'**
+  /// In fr, this message translates to:
+  /// **'Objectifs actifs'**
   String get activeGoals;
 
   /// No description provided for @noActiveGoals.
   ///
-  /// In en, this message translates to:
-  /// **'No active goals.'**
+  /// In fr, this message translates to:
+  /// **'Aucun objectif actif.'**
   String get noActiveGoals;
 
   /// No description provided for @checkBackSoon.
   ///
-  /// In en, this message translates to:
-  /// **'Check back soon for new goals!'**
+  /// In fr, this message translates to:
+  /// **'Revenez bientôt pour de nouveaux objectifs !'**
   String get checkBackSoon;
 
   /// No description provided for @complete.
   ///
-  /// In en, this message translates to:
-  /// **'Complete'**
+  /// In fr, this message translates to:
+  /// **'Terminé'**
   String get complete;
 
   /// No description provided for @progressDetails.
   ///
-  /// In en, this message translates to:
-  /// **'Progress Details'**
+  /// In fr, this message translates to:
+  /// **'Détails de la progression'**
   String get progressDetails;
 
   /// No description provided for @viewRules.
   ///
-  /// In en, this message translates to:
-  /// **'View Rules'**
+  /// In fr, this message translates to:
+  /// **'Voir les règles'**
   String get viewRules;
 
   /// No description provided for @trackProgress.
   ///
-  /// In en, this message translates to:
-  /// **'Track Progress'**
+  /// In fr, this message translates to:
+  /// **'Suivre la progression'**
   String get trackProgress;
 
   /// No description provided for @leaderboard.
   ///
-  /// In en, this message translates to:
-  /// **'Leaderboard'**
+  /// In fr, this message translates to:
+  /// **'Classement'**
   String get leaderboard;
 
   /// No description provided for @daily.
   ///
-  /// In en, this message translates to:
-  /// **'Daily'**
+  /// In fr, this message translates to:
+  /// **'Quotidien'**
   String get daily;
 
   /// No description provided for @weekly.
   ///
-  /// In en, this message translates to:
-  /// **'Weekly'**
+  /// In fr, this message translates to:
+  /// **'Hebdo'**
   String get weekly;
 
   /// No description provided for @monthly.
   ///
-  /// In en, this message translates to:
-  /// **'Monthly'**
+  /// In fr, this message translates to:
+  /// **'Mensuel'**
   String get monthly;
 
   /// No description provided for @yearly.
   ///
-  /// In en, this message translates to:
-  /// **'Yearly'**
+  /// In fr, this message translates to:
+  /// **'Annuel'**
   String get yearly;
 
   /// No description provided for @yourRank.
   ///
-  /// In en, this message translates to:
-  /// **'YOUR RANK'**
+  /// In fr, this message translates to:
+  /// **'VOTRE RANG'**
   String get yourRank;
 
   /// No description provided for @outOfEmployees.
   ///
-  /// In en, this message translates to:
-  /// **'out of {count} employees'**
+  /// In fr, this message translates to:
+  /// **'sur {count} employés'**
   String outOfEmployees(Object count);
 
   /// No description provided for @topPerformers.
   ///
-  /// In en, this message translates to:
-  /// **'TOP PERFORMERS'**
+  /// In fr, this message translates to:
+  /// **'MEILLEURS PERFORMANTS'**
   String get topPerformers;
 
   /// No description provided for @allEmployees.
   ///
-  /// In en, this message translates to:
-  /// **'ALL EMPLOYEES'**
+  /// In fr, this message translates to:
+  /// **'TOUS LES EMPLOYÉS'**
   String get allEmployees;
 
   /// No description provided for @myPersonalDetails.
   ///
-  /// In en, this message translates to:
-  /// **'My personal details'**
+  /// In fr, this message translates to:
+  /// **'Mes informations personnelles'**
   String get myPersonalDetails;
 
   /// No description provided for @fullName.
   ///
-  /// In en, this message translates to:
-  /// **'Full name'**
+  /// In fr, this message translates to:
+  /// **'Nom complet'**
   String get fullName;
 
   /// No description provided for @phone.
   ///
-  /// In en, this message translates to:
-  /// **'Phone'**
+  /// In fr, this message translates to:
+  /// **'Téléphone'**
   String get phone;
 
   /// No description provided for @updateProfile.
   ///
-  /// In en, this message translates to:
-  /// **'Update Profile'**
+  /// In fr, this message translates to:
+  /// **'Mettre à jour le profil'**
   String get updateProfile;
 
   /// No description provided for @disconnect.
   ///
-  /// In en, this message translates to:
-  /// **'Disconnect'**
+  /// In fr, this message translates to:
+  /// **'Se déconnecter'**
   String get disconnect;
 
   /// No description provided for @rewardsAndRedeem.
   ///
-  /// In en, this message translates to:
-  /// **'Rewards & Points Exchange'**
+  /// In fr, this message translates to:
+  /// **'Récompenses & échanges de points'**
   String get rewardsAndRedeem;
 
   /// No description provided for @allTimeRewardPoints.
   ///
-  /// In en, this message translates to:
-  /// **'All time reward points earned: {points}'**
+  /// In fr, this message translates to:
+  /// **'Total des points de récompense gagnés : {points}'**
   String allTimeRewardPoints(Object points);
 
   /// No description provided for @viewRewardPointsHistory.
   ///
-  /// In en, this message translates to:
-  /// **'View reward points history'**
+  /// In fr, this message translates to:
+  /// **'Voir l\'historique des points de récompense'**
   String get viewRewardPointsHistory;
 
   /// No description provided for @redeemYourPoints.
   ///
-  /// In en, this message translates to:
-  /// **'Redeem my points'**
+  /// In fr, this message translates to:
+  /// **'Échanger mes points'**
   String get redeemYourPoints;
 
   /// No description provided for @noRewardsAvailable.
   ///
-  /// In en, this message translates to:
-  /// **'No rewards available'**
+  /// In fr, this message translates to:
+  /// **'Aucune récompense disponible'**
   String get noRewardsAvailable;
 
   /// No description provided for @cancel.
   ///
-  /// In en, this message translates to:
-  /// **'Cancel'**
+  /// In fr, this message translates to:
+  /// **'Annuler'**
   String get cancel;
 
   /// No description provided for @redeem.
   ///
-  /// In en, this message translates to:
-  /// **'Redeem'**
+  /// In fr, this message translates to:
+  /// **'Échanger'**
   String get redeem;
 
   /// No description provided for @confirmDeletion.
   ///
-  /// In en, this message translates to:
-  /// **'Confirm Deletion'**
+  /// In fr, this message translates to:
+  /// **'Confirmer la suppression'**
   String get confirmDeletion;
 
   /// No description provided for @confirmDeletionMessage.
   ///
-  /// In en, this message translates to:
-  /// **'Are you sure you want to delete this sale? This action cannot be undone.'**
+  /// In fr, this message translates to:
+  /// **'Êtes-vous sûr de vouloir supprimer cette vente ? Cette action est irréversible.'**
   String get confirmDeletionMessage;
 
   /// No description provided for @delete.
   ///
-  /// In en, this message translates to:
-  /// **'Delete'**
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
   String get delete;
 
   /// No description provided for @yourPosition.
   ///
-  /// In en, this message translates to:
-  /// **'Your Position'**
+  /// In fr, this message translates to:
+  /// **'Votre position'**
   String get yourPosition;
 
   /// No description provided for @selectPosition.
   ///
-  /// In en, this message translates to:
-  /// **'Select your position'**
+  /// In fr, this message translates to:
+  /// **'Sélectionnez votre position'**
   String get selectPosition;
 
   /// No description provided for @pleaseSelectPosition.
   ///
-  /// In en, this message translates to:
-  /// **'Please select your position'**
+  /// In fr, this message translates to:
+  /// **'Veuillez sélectionner votre position'**
   String get pleaseSelectPosition;
 
   /// No description provided for @city.
   ///
-  /// In en, this message translates to:
-  /// **'Your city'**
+  /// In fr, this message translates to:
+  /// **'Votre ville'**
   String get city;
 
   /// No description provided for @pharmacienTitulaire.
   ///
-  /// In en, this message translates to:
-  /// **'Licensed Pharmacist'**
+  /// In fr, this message translates to:
+  /// **'Pharmacien titulaire'**
   String get pharmacienTitulaire;
 
   /// No description provided for @pharmacienAssistant.
   ///
-  /// In en, this message translates to:
-  /// **'Assistant Pharmacist'**
+  /// In fr, this message translates to:
+  /// **'Pharmacien assistant'**
   String get pharmacienAssistant;
 
   /// No description provided for @preparateur.
   ///
-  /// In en, this message translates to:
-  /// **'Pharmacy Technician'**
+  /// In fr, this message translates to:
+  /// **'Préparateur'**
   String get preparateur;
 
   /// No description provided for @responsableParapharmacie.
   ///
-  /// In en, this message translates to:
-  /// **'Parapharmacy Manager'**
+  /// In fr, this message translates to:
+  /// **'Responsable parapharmacie'**
   String get responsableParapharmacie;
 
   /// No description provided for @preparateurOfficine.
   ///
-  /// In en, this message translates to:
-  /// **'Pharmacy Technician'**
+  /// In fr, this message translates to:
+  /// **'Préparateur·rice'**
   String get preparateurOfficine;
 
   /// No description provided for @scanBarcodeHere.
   ///
-  /// In en, this message translates to:
-  /// **'Scan barcode here'**
+  /// In fr, this message translates to:
+  /// **'Scannez le code-barres ici'**
   String get scanBarcodeHere;
 
   /// No description provided for @scannedProduct.
   ///
-  /// In en, this message translates to:
-  /// **'Product'**
+  /// In fr, this message translates to:
+  /// **'Produit'**
   String get scannedProduct;
 
   /// No description provided for @productDetailsAppearHere.
   ///
-  /// In en, this message translates to:
-  /// **'Product details will appear here.'**
+  /// In fr, this message translates to:
+  /// **'Les détails du produit apparaîtront ici.'**
   String get productDetailsAppearHere;
 
   /// No description provided for @saleDetails.
   ///
-  /// In en, this message translates to:
-  /// **'Sale Details'**
+  /// In fr, this message translates to:
+  /// **'Détails de la vente'**
   String get saleDetails;
 
   /// No description provided for @availableStock.
   ///
-  /// In en, this message translates to:
-  /// **'Available Stock'**
+  /// In fr, this message translates to:
+  /// **'Stock disponible'**
   String get availableStock;
 
   /// No description provided for @quantity.
   ///
-  /// In en, this message translates to:
-  /// **'Quantity'**
+  /// In fr, this message translates to:
+  /// **'Quantité'**
   String get quantity;
 
   /// No description provided for @recommendedPrice.
   ///
-  /// In en, this message translates to:
-  /// **'Recommended Price'**
+  /// In fr, this message translates to:
+  /// **'Prix recommandé'**
   String get recommendedPrice;
 
   /// No description provided for @usageTips.
   ///
-  /// In en, this message translates to:
-  /// **'Usage Tips'**
+  /// In fr, this message translates to:
+  /// **'Conseil d\'utilisation'**
   String get usageTips;
 
   /// No description provided for @protocol.
   ///
-  /// In en, this message translates to:
-  /// **'Products to Suggest With'**
+  /// In fr, this message translates to:
+  /// **'Produits à proposer avec'**
   String get protocol;
 
   /// No description provided for @activeCampaigns.
   ///
-  /// In en, this message translates to:
-  /// **'Active Campaigns'**
+  /// In fr, this message translates to:
+  /// **'Campagnes actives'**
   String get activeCampaigns;
 
   /// No description provided for @relatedGoals.
   ///
-  /// In en, this message translates to:
-  /// **'Related Goals'**
+  /// In fr, this message translates to:
+  /// **'Objectifs associés'**
   String get relatedGoals;
 
   /// No description provided for @recommendedWith.
   ///
-  /// In en, this message translates to:
-  /// **'Products to Suggest With'**
+  /// In fr, this message translates to:
+  /// **'Produits à proposer avec'**
   String get recommendedWith;
 
   /// No description provided for @confirmSale.
   ///
-  /// In en, this message translates to:
-  /// **'Confirm Sale'**
+  /// In fr, this message translates to:
+  /// **'Confirmer la vente'**
   String get confirmSale;
 
   /// No description provided for @updateSale.
   ///
-  /// In en, this message translates to:
-  /// **'Update Sale'**
+  /// In fr, this message translates to:
+  /// **'Mettre à jour la vente'**
   String get updateSale;
 
   /// No description provided for @outOfStock.
   ///
-  /// In en, this message translates to:
-  /// **'Out of Stock'**
+  /// In fr, this message translates to:
+  /// **'En rupture de stock'**
   String get outOfStock;
 
   /// No description provided for @description.
   ///
-  /// In en, this message translates to:
+  /// In fr, this message translates to:
   /// **'Description'**
   String get description;
 
   /// No description provided for @composition.
   ///
-  /// In en, this message translates to:
+  /// In fr, this message translates to:
   /// **'Composition'**
   String get composition;
 
   /// No description provided for @salesHistory.
   ///
-  /// In en, this message translates to:
-  /// **'Sales History'**
+  /// In fr, this message translates to:
+  /// **'Historique des ventes'**
   String get salesHistory;
 
   /// No description provided for @noSalesRecorded.
   ///
-  /// In en, this message translates to:
-  /// **'No sales recorded in this period.'**
+  /// In fr, this message translates to:
+  /// **'Aucune vente enregistrée pour cette période.'**
   String get noSalesRecorded;
 
   /// No description provided for @start.
   ///
-  /// In en, this message translates to:
-  /// **'Start:'**
+  /// In fr, this message translates to:
+  /// **'Début :'**
   String get start;
 
   /// No description provided for @end.
   ///
-  /// In en, this message translates to:
-  /// **'End:'**
+  /// In fr, this message translates to:
+  /// **'Fin :'**
   String get end;
 
   /// No description provided for @select.
   ///
-  /// In en, this message translates to:
-  /// **'Select'**
+  /// In fr, this message translates to:
+  /// **'Sélectionner'**
   String get select;
 
   /// No description provided for @clear.
   ///
-  /// In en, this message translates to:
-  /// **'Clear'**
+  /// In fr, this message translates to:
+  /// **'Effacer'**
   String get clear;
 
   /// No description provided for @filter.
   ///
-  /// In en, this message translates to:
-  /// **'Filter'**
+  /// In fr, this message translates to:
+  /// **'Filtrer'**
   String get filter;
 
   /// No description provided for @dateFilter.
   ///
-  /// In en, this message translates to:
-  /// **'Filter by date'**
+  /// In fr, this message translates to:
+  /// **'Filtre par date'**
   String get dateFilter;
 
   /// No description provided for @navHome.
   ///
-  /// In en, this message translates to:
-  /// **'Home'**
+  /// In fr, this message translates to:
+  /// **'Accueil'**
   String get navHome;
 
   /// No description provided for @navChallenges.
   ///
-  /// In en, this message translates to:
+  /// In fr, this message translates to:
   /// **'Formations'**
   String get navChallenges;
 
   /// No description provided for @navLeaderboard.
   ///
-  /// In en, this message translates to:
+  /// In fr, this message translates to:
   /// **'Actualités'**
   String get navLeaderboard;
 
   /// No description provided for @navHistory.
   ///
-  /// In en, this message translates to:
-  /// **'History'**
+  /// In fr, this message translates to:
+  /// **'Historique'**
   String get navHistory;
 
   /// No description provided for @welcomeMessage.
   ///
-  /// In en, this message translates to:
-  /// **'Welcome!'**
+  /// In fr, this message translates to:
+  /// **'Bienvenue !'**
   String get welcomeMessage;
 
   /// No description provided for @welcomeUser.
   ///
-  /// In en, this message translates to:
-  /// **'Welcome, {name}!'**
+  /// In fr, this message translates to:
+  /// **'Bienvenue, {name} !'**
   String welcomeUser(Object name);
 
   /// No description provided for @today.
   ///
-  /// In en, this message translates to:
-  /// **'Today'**
+  /// In fr, this message translates to:
+  /// **'Auj.'**
   String get today;
 
   /// No description provided for @mon.
   ///
-  /// In en, this message translates to:
-  /// **'Mon'**
+  /// In fr, this message translates to:
+  /// **'Lun'**
   String get mon;
 
   /// No description provided for @tue.
   ///
-  /// In en, this message translates to:
-  /// **'Tue'**
+  /// In fr, this message translates to:
+  /// **'Mar'**
   String get tue;
 
   /// No description provided for @wed.
   ///
-  /// In en, this message translates to:
-  /// **'Wed'**
+  /// In fr, this message translates to:
+  /// **'Mer'**
   String get wed;
 
   /// No description provided for @thu.
   ///
-  /// In en, this message translates to:
-  /// **'Thu'**
+  /// In fr, this message translates to:
+  /// **'Jeu'**
   String get thu;
 
   /// No description provided for @fri.
   ///
-  /// In en, this message translates to:
-  /// **'Fri'**
+  /// In fr, this message translates to:
+  /// **'Ven'**
   String get fri;
 
   /// No description provided for @sat.
   ///
-  /// In en, this message translates to:
-  /// **'Sat'**
+  /// In fr, this message translates to:
+  /// **'Sam'**
   String get sat;
 
   /// No description provided for @sun.
   ///
-  /// In en, this message translates to:
-  /// **'Sun'**
+  /// In fr, this message translates to:
+  /// **'Dim'**
   String get sun;
 
   /// No description provided for @availableQuizzes.
   ///
-  /// In en, this message translates to:
-  /// **'Available Quizzes'**
+  /// In fr, this message translates to:
+  /// **'Quiz disponibles'**
   String get availableQuizzes;
 
   /// No description provided for @noQuizzesAvailable.
   ///
-  /// In en, this message translates to:
-  /// **'No Quizzes Available'**
+  /// In fr, this message translates to:
+  /// **'Aucun quiz disponible'**
   String get noQuizzesAvailable;
 
   /// No description provided for @questions.
   ///
-  /// In en, this message translates to:
+  /// In fr, this message translates to:
   /// **'Questions'**
   String get questions;
 
   /// No description provided for @startQuiz.
   ///
-  /// In en, this message translates to:
-  /// **'Start Quiz'**
+  /// In fr, this message translates to:
+  /// **'Commencer le quiz'**
   String get startQuiz;
 
   /// No description provided for @quizzes.
   ///
-  /// In en, this message translates to:
-  /// **'Quizzes'**
+  /// In fr, this message translates to:
+  /// **'Quiz'**
   String get quizzes;
 
   /// No description provided for @viewAll.
   ///
-  /// In en, this message translates to:
-  /// **'View All'**
+  /// In fr, this message translates to:
+  /// **'Voir tout'**
   String get viewAll;
 
   /// No description provided for @goalDetails.
   ///
-  /// In en, this message translates to:
-  /// **'Goal Details'**
+  /// In fr, this message translates to:
+  /// **'Détails de l\'objectif'**
   String get goalDetails;
 
   /// No description provided for @eligibilityCriteria.
   ///
-  /// In en, this message translates to:
-  /// **'Eligibility Criteria'**
+  /// In fr, this message translates to:
+  /// **'Critères d\'éligibilité'**
   String get eligibilityCriteria;
 
   /// No description provided for @eligibleProducts.
   ///
-  /// In en, this message translates to:
-  /// **'Eligible Products'**
+  /// In fr, this message translates to:
+  /// **'Produits éligibles'**
   String get eligibleProducts;
 
   /// No description provided for @eligibleBrands.
   ///
-  /// In en, this message translates to:
-  /// **'Eligible Brands'**
+  /// In fr, this message translates to:
+  /// **'Marques éligibles'**
   String get eligibleBrands;
 
   /// No description provided for @eligibleCategories.
   ///
-  /// In en, this message translates to:
-  /// **'Eligible Categories'**
+  /// In fr, this message translates to:
+  /// **'Catégories éligibles'**
   String get eligibleCategories;
 
   /// No description provided for @eligibleZones.
   ///
-  /// In en, this message translates to:
-  /// **'Eligible Zones'**
+  /// In fr, this message translates to:
+  /// **'Zones éligibles'**
   String get eligibleZones;
 
   /// No description provided for @eligibleClientCategories.
   ///
-  /// In en, this message translates to:
-  /// **'Eligible Client Categories'**
+  /// In fr, this message translates to:
+  /// **'Catégories de clients éligibles'**
   String get eligibleClientCategories;
 
   /// No description provided for @eligiblePharmacies.
   ///
-  /// In en, this message translates to:
-  /// **'Eligible Pharmacies'**
+  /// In fr, this message translates to:
+  /// **'Pharmacies éligibles'**
   String get eligiblePharmacies;
 
   /// No description provided for @noSpecificCriteria.
   ///
-  /// In en, this message translates to:
-  /// **'This goal applies to all sales.'**
+  /// In fr, this message translates to:
+  /// **'Cet objectif s\'applique à toutes les ventes.'**
   String get noSpecificCriteria;
 
-  /// The number of active goals displayed in the header
+  /// Le nombre d'objectifs actifs affiché dans l'en-tête
   ///
-  /// In en, this message translates to:
-  /// **'You have {count} active goals'**
+  /// In fr, this message translates to:
+  /// **'Vous avez {count} objectifs actifs'**
   String activeGoalsCount(int count);
 
   /// No description provided for @endsInDays.
   ///
-  /// In en, this message translates to:
-  /// **'Ends in {count}d'**
+  /// In fr, this message translates to:
+  /// **'Termine dans {count}j'**
   String endsInDays(int count);
 
   /// No description provided for @endsInHours.
   ///
-  /// In en, this message translates to:
-  /// **'Ends in {count}h'**
+  /// In fr, this message translates to:
+  /// **'Termine dans {count}h'**
   String endsInHours(int count);
 
   /// No description provided for @endsInMinutes.
   ///
-  /// In en, this message translates to:
-  /// **'Ends in {count}m'**
+  /// In fr, this message translates to:
+  /// **'Termine dans {count}m'**
   String endsInMinutes(int count);
 
   /// No description provided for @endingSoon.
   ///
-  /// In en, this message translates to:
-  /// **'Ending soon'**
+  /// In fr, this message translates to:
+  /// **'Se termine bientôt'**
   String get endingSoon;
 
-  /// The amount of stock available
+  /// La quantité de stock disponible
   ///
-  /// In en, this message translates to:
-  /// **'{count,plural, =1{{count} piece} other{{count} pieces}}'**
+  /// In fr, this message translates to:
+  /// **'{count,plural, =1{{count} pièce} other{{count} pièces}}'**
   String stockAmount(int count);
 
   /// No description provided for @allTime.
   ///
-  /// In en, this message translates to:
-  /// **'All-Time'**
+  /// In fr, this message translates to:
+  /// **'Depuis toujours'**
   String get allTime;
 
   /// No description provided for @yearlyRank.
   ///
-  /// In en, this message translates to:
-  /// **'Yearly Rank'**
+  /// In fr, this message translates to:
+  /// **'Rang Annuel'**
   String get yearlyRank;
 
   /// No description provided for @activeGoal.
   ///
-  /// In en, this message translates to:
-  /// **'Active Goal'**
+  /// In fr, this message translates to:
+  /// **'Objectif Actif'**
   String get activeGoal;
 
   /// No description provided for @latestBadge.
   ///
-  /// In en, this message translates to:
-  /// **'Latest Badge'**
+  /// In fr, this message translates to:
+  /// **'Dernier Badge'**
   String get latestBadge;
 
   /// No description provided for @noBadgesEarned.
   ///
-  /// In en, this message translates to:
-  /// **'No badges earned yet.'**
+  /// In fr, this message translates to:
+  /// **'Aucun badge gagné.'**
   String get noBadgesEarned;
 
-  /// Available points after pending deductions
+  /// Points disponibles après déductions en attente
   ///
-  /// In en, this message translates to:
-  /// **'Available: {points} pts'**
+  /// In fr, this message translates to:
+  /// **'Disponible: {points} pts'**
   String availablePoints(int points);
 
-  /// Points pending approval
+  /// Points en attente d'approbation
   ///
-  /// In en, this message translates to:
-  /// **'{points} pts pending approval'**
+  /// In fr, this message translates to:
+  /// **'{points} pts en attente d\'approbation'**
   String pendingPoints(int points);
 
   /// No description provided for @pluxeeCredits.
   ///
-  /// In en, this message translates to:
-  /// **'Rewards & Points Exchange'**
+  /// In fr, this message translates to:
+  /// **'Récompenses & échanges de points'**
   String get pluxeeCredits;
 
   /// No description provided for @redeemPluxeeCredits.
   ///
-  /// In en, this message translates to:
-  /// **'Redeem Pluxee Credits'**
+  /// In fr, this message translates to:
+  /// **'Échanger des crédits Pluxee'**
   String get redeemPluxeeCredits;
 
   /// No description provided for @howItWorks.
   ///
-  /// In en, this message translates to:
-  /// **'Redeem My Points – How Does It Work?'**
+  /// In fr, this message translates to:
+  /// **'Échanger mes points – Comment ça marche ?'**
   String get howItWorks;
 
   /// No description provided for @choosePointsToConvert.
   ///
-  /// In en, this message translates to:
-  /// **'Choose the number of points you wish to convert'**
+  /// In fr, this message translates to:
+  /// **'Choisissez le nombre de points que vous souhaitez convertir'**
   String get choosePointsToConvert;
 
   /// No description provided for @submitForReview.
   ///
-  /// In en, this message translates to:
-  /// **'Validate your request with one click'**
+  /// In fr, this message translates to:
+  /// **'Validez votre demande en un clic'**
   String get submitForReview;
 
   /// No description provided for @onceApproved.
   ///
-  /// In en, this message translates to:
-  /// **'Your request will be processed and a response will be provided within 72 business hours.'**
+  /// In fr, this message translates to:
+  /// **'Votre demande sera prise en charge et une réponse vous sera communiquée sous 72 heures ouvrées.'**
   String get onceApproved;
 
   /// No description provided for @conversionRate.
   ///
-  /// In en, this message translates to:
-  /// **'{points} points = 1 Pluxee credit'**
+  /// In fr, this message translates to:
+  /// **'{points} points = 1 crédit Pluxee'**
   String conversionRate(int points);
 
   /// No description provided for @redeemPointsNow.
   ///
-  /// In en, this message translates to:
-  /// **'Redeem your points'**
+  /// In fr, this message translates to:
+  /// **'Échanger vos points'**
   String get redeemPointsNow;
 
   /// No description provided for @pendingRequests.
   ///
-  /// In en, this message translates to:
-  /// **'Pending Requests'**
+  /// In fr, this message translates to:
+  /// **'Demandes en attente'**
   String get pendingRequests;
 
   /// No description provided for @redemptionHistory.
   ///
-  /// In en, this message translates to:
-  /// **'Redemption History'**
+  /// In fr, this message translates to:
+  /// **'Historique des échanges'**
   String get redemptionHistory;
 
   /// No description provided for @viewRedemptionHistory.
   ///
-  /// In en, this message translates to:
-  /// **'View Redemption History'**
+  /// In fr, this message translates to:
+  /// **'Voir l\'historique des échanges'**
   String get viewRedemptionHistory;
 
   /// No description provided for @noRedemptionHistory.
   ///
-  /// In en, this message translates to:
-  /// **'No Redemption History'**
+  /// In fr, this message translates to:
+  /// **'Aucun historique d\'échange'**
   String get noRedemptionHistory;
 
   /// No description provided for @noRedemptionHistoryMessage.
   ///
-  /// In en, this message translates to:
-  /// **'You have not made any redemption requests yet.'**
+  /// In fr, this message translates to:
+  /// **'Vous n\'avez pas encore fait de demande d\'échange.'**
   String get noRedemptionHistoryMessage;
 
   /// No description provided for @pointsToRedeem.
   ///
-  /// In en, this message translates to:
-  /// **'Points to Redeem'**
+  /// In fr, this message translates to:
+  /// **'Points à échanger'**
   String get pointsToRedeem;
 
   /// No description provided for @enterAmount.
   ///
-  /// In en, this message translates to:
-  /// **'Enter amount'**
+  /// In fr, this message translates to:
+  /// **'Entrez le montant'**
   String get enterAmount;
 
   /// No description provided for @youWillReceive.
   ///
-  /// In en, this message translates to:
-  /// **'You will receive:'**
+  /// In fr, this message translates to:
+  /// **'Vous recevrez:'**
   String get youWillReceive;
 
   /// No description provided for @pluxeeCreditsAmount.
   ///
-  /// In en, this message translates to:
-  /// **'{amount} Pluxee Credits'**
+  /// In fr, this message translates to:
+  /// **'{amount} crédits Pluxee'**
   String pluxeeCreditsAmount(String amount);
 
   /// No description provided for @minimumRedemptionAmount.
   ///
-  /// In en, this message translates to:
-  /// **'Minimum redemption amount: {amount} pts'**
+  /// In fr, this message translates to:
+  /// **'Montant minimum d\'échange: {amount} pts'**
   String minimumRedemptionAmount(Object amount);
 
   /// No description provided for @submitRequest.
   ///
-  /// In en, this message translates to:
-  /// **'Submit Request'**
+  /// In fr, this message translates to:
+  /// **'Soumettre'**
   String get submitRequest;
 
   /// No description provided for @requestSubmittedSuccess.
   ///
-  /// In en, this message translates to:
-  /// **'Request submitted successfully! It will be reviewed by an admin.'**
+  /// In fr, this message translates to:
+  /// **'Demande soumise avec succès ! Elle sera examinée par un administrateur.'**
   String get requestSubmittedSuccess;
 
   /// No description provided for @requestedDate.
   ///
-  /// In en, this message translates to:
-  /// **'Requested'**
+  /// In fr, this message translates to:
+  /// **'Demandé'**
   String get requestedDate;
 
   /// No description provided for @processedDate.
   ///
-  /// In en, this message translates to:
-  /// **'Processed'**
+  /// In fr, this message translates to:
+  /// **'Traité'**
   String get processedDate;
 
   /// No description provided for @statusPending.
   ///
-  /// In en, this message translates to:
-  /// **'Pending'**
+  /// In fr, this message translates to:
+  /// **'En attente'**
   String get statusPending;
 
   /// No description provided for @statusApproved.
   ///
-  /// In en, this message translates to:
-  /// **'Approved'**
+  /// In fr, this message translates to:
+  /// **'Approuvé'**
   String get statusApproved;
 
   /// No description provided for @statusRejected.
   ///
-  /// In en, this message translates to:
-  /// **'Rejected'**
+  /// In fr, this message translates to:
+  /// **'Rejeté'**
   String get statusRejected;
 
   /// No description provided for @tapToViewReason.
   ///
-  /// In en, this message translates to:
-  /// **'Tap to view rejection reason'**
+  /// In fr, this message translates to:
+  /// **'Appuyez pour voir la raison du rejet'**
   String get tapToViewReason;
 
   /// No description provided for @rejectionReason.
   ///
-  /// In en, this message translates to:
-  /// **'Rejection Reason'**
+  /// In fr, this message translates to:
+  /// **'Raison du rejet'**
   String get rejectionReason;
 
   /// No description provided for @noReasonProvided.
   ///
-  /// In en, this message translates to:
-  /// **'No reason provided'**
+  /// In fr, this message translates to:
+  /// **'Aucune raison fournie'**
   String get noReasonProvided;
 
   /// No description provided for @close.
   ///
-  /// In en, this message translates to:
-  /// **'Close'**
+  /// In fr, this message translates to:
+  /// **'Fermer'**
   String get close;
 
   /// No description provided for @pointsPendingApproval.
   ///
-  /// In en, this message translates to:
-  /// **'{points} points pending approval'**
+  /// In fr, this message translates to:
+  /// **'{points} points en attente d\'approbation'**
   String pointsPendingApproval(double points);
 
   /// No description provided for @productNotAvailable.
   ///
-  /// In en, this message translates to:
-  /// **'Product Not Available'**
+  /// In fr, this message translates to:
+  /// **'Produit non disponible'**
   String get productNotAvailable;
 
   /// No description provided for @productNotAvailableMessage.
   ///
-  /// In en, this message translates to:
-  /// **'This product is not available at the moment. Please try again later.'**
+  /// In fr, this message translates to:
+  /// **'Ce produit n\'est pas disponible pour le moment. Veuillez réessayer plus tard.'**
   String get productNotAvailableMessage;
 
   /// No description provided for @goBack.
   ///
-  /// In en, this message translates to:
-  /// **'Go Back'**
+  /// In fr, this message translates to:
+  /// **'Retour'**
   String get goBack;
 
   /// No description provided for @pointsAccumulatedToDate.
   ///
-  /// In en, this message translates to:
-  /// **'Points accumulated\nto date'**
+  /// In fr, this message translates to:
+  /// **'Points cumulés\nà ce jour'**
   String get pointsAccumulatedToDate;
 
   /// No description provided for @currentPointsBalance.
   ///
-  /// In en, this message translates to:
-  /// **'Usable Points\nBalance'**
+  /// In fr, this message translates to:
+  /// **'Solde de points\nutilisables'**
   String get currentPointsBalance;
 
   /// No description provided for @rankingOn.
   ///
-  /// In en, this message translates to:
+  /// In fr, this message translates to:
   /// **'Classement sur xx inscrits'**
   String get rankingOn;
 
   /// No description provided for @outOf.
   ///
-  /// In en, this message translates to:
-  /// **'out of {count} registered'**
+  /// In fr, this message translates to:
+  /// **'sur {count} inscrits'**
   String outOf(int count);
 
   /// No description provided for @performanceTracking.
   ///
-  /// In en, this message translates to:
+  /// In fr, this message translates to:
   /// **'Suivi des\nperformances'**
   String get performanceTracking;
 
   /// No description provided for @objectives.
   ///
-  /// In en, this message translates to:
+  /// In fr, this message translates to:
   /// **'Objectifs'**
   String get objectives;
 
   /// No description provided for @lastBadge.
   ///
-  /// In en, this message translates to:
+  /// In fr, this message translates to:
   /// **'Dernier badge'**
   String get lastBadge;
 
   /// No description provided for @nationalRanking.
   ///
-  /// In en, this message translates to:
+  /// In fr, this message translates to:
   /// **'Classement national'**
   String get nationalRanking;
 
   /// No description provided for @rankOnMychallenge.
   ///
-  /// In en, this message translates to:
+  /// In fr, this message translates to:
   /// **'{rank}e sur {total} inscrits sur mychallenge'**
   String rankOnMychallenge(String rank, int total);
 
   /// No description provided for @nationalPodium.
   ///
-  /// In en, this message translates to:
+  /// In fr, this message translates to:
   /// **'Le podium national'**
   String get nationalPodium;
 
   /// No description provided for @myNationalPosition.
   ///
-  /// In en, this message translates to:
+  /// In fr, this message translates to:
   /// **'Ma position sur le classement national'**
   String get myNationalPosition;
 
   /// No description provided for @badgeEarned.
   ///
-  /// In en, this message translates to:
-  /// **'Badge Earned!'**
+  /// In fr, this message translates to:
+  /// **'Badge gagné !'**
   String get badgeEarned;
 
   /// No description provided for @awardedOn.
   ///
-  /// In en, this message translates to:
-  /// **'Awarded on {date}'**
+  /// In fr, this message translates to:
+  /// **'Attribué le {date}'**
   String awardedOn(String date);
 
   /// No description provided for @progress.
   ///
-  /// In en, this message translates to:
-  /// **'Progress'**
+  /// In fr, this message translates to:
+  /// **'Progression'**
   String get progress;
 
   /// No description provided for @badgesLeft.
   ///
-  /// In en, this message translates to:
-  /// **'Badge(s) Left'**
+  /// In fr, this message translates to:
+  /// **'Badge(s) restant(s)'**
   String get badgesLeft;
 
   /// No description provided for @target.
   ///
-  /// In en, this message translates to:
-  /// **'Target'**
+  /// In fr, this message translates to:
+  /// **'Cible'**
   String get target;
 
   /// No description provided for @eventPeriod.
   ///
-  /// In en, this message translates to:
-  /// **'Event Period'**
+  /// In fr, this message translates to:
+  /// **'Période de l\'événement'**
   String get eventPeriod;
 
   /// No description provided for @to.
   ///
-  /// In en, this message translates to:
-  /// **'to'**
+  /// In fr, this message translates to:
+  /// **'à'**
   String get to;
 
   /// No description provided for @metric.
   ///
-  /// In en, this message translates to:
-  /// **'Metric'**
+  /// In fr, this message translates to:
+  /// **'Métrique'**
   String get metric;
 
   /// No description provided for @scope.
   ///
-  /// In en, this message translates to:
-  /// **'Scope'**
+  /// In fr, this message translates to:
+  /// **'Portée'**
   String get scope;
 
   /// No description provided for @brands.
   ///
-  /// In en, this message translates to:
-  /// **'Brands'**
+  /// In fr, this message translates to:
+  /// **'Marques'**
   String get brands;
 
   /// No description provided for @categories.
   ///
-  /// In en, this message translates to:
-  /// **'Categories'**
+  /// In fr, this message translates to:
+  /// **'Catégories'**
   String get categories;
 
   /// No description provided for @products.
   ///
-  /// In en, this message translates to:
-  /// **'Products'**
+  /// In fr, this message translates to:
+  /// **'Produits'**
   String get products;
 
   /// No description provided for @specificProducts.
   ///
-  /// In en, this message translates to:
-  /// **'{count} specific products'**
+  /// In fr, this message translates to:
+  /// **'{count} produits spécifiques'**
   String specificProducts(int count);
 
   /// No description provided for @loyaltyPoints.
   ///
-  /// In en, this message translates to:
-  /// **'Cumulative Points'**
+  /// In fr, this message translates to:
+  /// **'Points cumulés'**
   String get loyaltyPoints;
 
   /// No description provided for @totalRevenue.
   ///
-  /// In en, this message translates to:
-  /// **'Total Revenue'**
+  /// In fr, this message translates to:
+  /// **'Revenu total'**
   String get totalRevenue;
 
   /// No description provided for @quantitySold.
   ///
-  /// In en, this message translates to:
-  /// **'Quantity Sold'**
+  /// In fr, this message translates to:
+  /// **'Quantité vendue'**
   String get quantitySold;
 
   /// No description provided for @badgeRewardPoints.
   ///
-  /// In en, this message translates to:
-  /// **'Points Rewarded'**
+  /// In fr, this message translates to:
+  /// **'Points accordés'**
   String get badgeRewardPoints;
 
   /// No description provided for @badgeAwarded.
   ///
-  /// In en, this message translates to:
-  /// **'Awarded'**
+  /// In fr, this message translates to:
+  /// **'Badge attribué'**
   String get badgeAwarded;
 
   /// No description provided for @badgeLocked.
   ///
-  /// In en, this message translates to:
-  /// **'Locked'**
+  /// In fr, this message translates to:
+  /// **'Badge verrouillé'**
   String get badgeLocked;
 
   /// No description provided for @showLess.
   ///
-  /// In en, this message translates to:
-  /// **'Show Less'**
+  /// In fr, this message translates to:
+  /// **'Voir moins'**
   String get showLess;
 
   /// No description provided for @noBadgesAvailable.
   ///
-  /// In en, this message translates to:
-  /// **'No badges available.'**
+  /// In fr, this message translates to:
+  /// **'Aucun badge disponible.'**
   String get noBadgesAvailable;
 
   /// No description provided for @noBadgesInCategory.
   ///
-  /// In en, this message translates to:
-  /// **'No badges in this category yet.'**
+  /// In fr, this message translates to:
+  /// **'Aucun badge dans cette catégorie pour le moment.'**
   String get noBadgesInCategory;
 
   /// No description provided for @pointsLabel.
   ///
-  /// In en, this message translates to:
-  /// **'Points awarded'**
+  /// In fr, this message translates to:
+  /// **'Points accordées'**
   String get pointsLabel;
 
   /// No description provided for @rewardLabel.
   ///
-  /// In en, this message translates to:
-  /// **'Reward'**
+  /// In fr, this message translates to:
+  /// **'Récompense'**
   String get rewardLabel;
 
   /// No description provided for @customRewardLabel.
   ///
-  /// In en, this message translates to:
-  /// **'Reward'**
+  /// In fr, this message translates to:
+  /// **'Récompense'**
   String get customRewardLabel;
 
   /// No description provided for @manualSale.
   ///
-  /// In en, this message translates to:
-  /// **'Manual Sale'**
+  /// In fr, this message translates to:
+  /// **'Vente manuelle'**
   String get manualSale;
 
   /// No description provided for @searchProducts.
   ///
-  /// In en, this message translates to:
-  /// **'Search products...'**
+  /// In fr, this message translates to:
+  /// **'Rechercher des produits...'**
   String get searchProducts;
 
   /// No description provided for @search.
   ///
-  /// In en, this message translates to:
-  /// **'Search...'**
+  /// In fr, this message translates to:
+  /// **'Rechercher...'**
   String get search;
 
   /// No description provided for @quizResults.
   ///
-  /// In en, this message translates to:
-  /// **'Quiz Results'**
+  /// In fr, this message translates to:
+  /// **'Résultats du quiz'**
   String get quizResults;
 
   /// No description provided for @congratulations.
   ///
-  /// In en, this message translates to:
-  /// **'Congratulations!'**
+  /// In fr, this message translates to:
+  /// **'Félicitations !'**
   String get congratulations;
 
   /// No description provided for @goodEffort.
   ///
-  /// In en, this message translates to:
-  /// **'Thank you for your participation!'**
+  /// In fr, this message translates to:
+  /// **'Merci pour votre participation !'**
   String get goodEffort;
 
   /// No description provided for @reviewYourAnswers.
   ///
-  /// In en, this message translates to:
-  /// **'Review Your Answers'**
+  /// In fr, this message translates to:
+  /// **'Consulter vos réponses'**
   String get reviewYourAnswers;
 
   /// No description provided for @done.
   ///
-  /// In en, this message translates to:
-  /// **'Done'**
+  /// In fr, this message translates to:
+  /// **'Terminé'**
   String get done;
 
   /// No description provided for @youEarnedPoints.
   ///
-  /// In en, this message translates to:
-  /// **'Score obtained {points} points!'**
+  /// In fr, this message translates to:
+  /// **'Bravo, vous avez gagné {points} points au quiz !'**
   String youEarnedPoints(Object points);
+
+  /// No description provided for @quizNoPointsEarned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun point gagné sur ce quiz'**
+  String get quizNoPointsEarned;
 
   /// No description provided for @questionNumber.
   ///
-  /// In en, this message translates to:
-  /// **'Question {number}: {text}'**
+  /// In fr, this message translates to:
+  /// **'Question {number} : {text}'**
   String questionNumber(Object number, Object text);
 
   /// No description provided for @correctAnswer.
   ///
-  /// In en, this message translates to:
-  /// **'Correct Answer'**
+  /// In fr, this message translates to:
+  /// **'Bonne réponse'**
   String get correctAnswer;
 
   /// No description provided for @incorrectAnswer.
   ///
-  /// In en, this message translates to:
-  /// **'Incorrect Answer'**
+  /// In fr, this message translates to:
+  /// **'Mauvaise réponse'**
   String get incorrectAnswer;
 
   /// No description provided for @yourAnswer.
   ///
-  /// In en, this message translates to:
-  /// **'Your Answer'**
+  /// In fr, this message translates to:
+  /// **'Votre réponse'**
   String get yourAnswer;
 
   /// No description provided for @explanation.
   ///
-  /// In en, this message translates to:
-  /// **'Explanation'**
+  /// In fr, this message translates to:
+  /// **'Explication'**
   String get explanation;
 
   /// No description provided for @noAnswerSelected.
   ///
-  /// In en, this message translates to:
-  /// **'No answer selected'**
+  /// In fr, this message translates to:
+  /// **'Aucune réponse sélectionnée'**
   String get noAnswerSelected;
 
   /// No description provided for @chooseCorrectAnswer.
   ///
-  /// In en, this message translates to:
-  /// **'Choose the correct answer'**
+  /// In fr, this message translates to:
+  /// **'Choisissez la bonne réponse'**
   String get chooseCorrectAnswer;
 
   /// No description provided for @chooseCorrectAnswers.
   ///
-  /// In en, this message translates to:
-  /// **'Choose the correct answers'**
+  /// In fr, this message translates to:
+  /// **'Choisissez les bonnes réponses'**
   String get chooseCorrectAnswers;
 
   /// No description provided for @myInformation.
   ///
-  /// In en, this message translates to:
-  /// **'My Information'**
+  /// In fr, this message translates to:
+  /// **'Mes informations'**
   String get myInformation;
 
   /// No description provided for @securityCardTitle.
   ///
-  /// In en, this message translates to:
-  /// **'Security'**
+  /// In fr, this message translates to:
+  /// **'Sécurité'**
   String get securityCardTitle;
 
   /// No description provided for @firstNameHint.
   ///
-  /// In en, this message translates to:
-  /// **'John'**
+  /// In fr, this message translates to:
+  /// **'Jean'**
   String get firstNameHint;
 
   /// No description provided for @lastNameHint.
   ///
-  /// In en, this message translates to:
-  /// **'Doe'**
+  /// In fr, this message translates to:
+  /// **'Dupont'**
   String get lastNameHint;
 
   /// No description provided for @emailHint.
   ///
-  /// In en, this message translates to:
-  /// **'john.doe@email.com'**
+  /// In fr, this message translates to:
+  /// **'jean.dupont@email.com'**
   String get emailHint;
 
   /// No description provided for @phoneHint.
   ///
-  /// In en, this message translates to:
-  /// **'Enter your phone number'**
+  /// In fr, this message translates to:
+  /// **'Entrez votre numéro de téléphone'**
   String get phoneHint;
 
   /// No description provided for @dateOfBirthHint.
   ///
-  /// In en, this message translates to:
-  /// **'Select your birthdate'**
+  /// In fr, this message translates to:
+  /// **'Sélectionnez votre date de naissance'**
   String get dateOfBirthHint;
 
   /// No description provided for @passwordHint.
   ///
-  /// In en, this message translates to:
-  /// **'At least 8 characters'**
+  /// In fr, this message translates to:
+  /// **'Au moins 8 caractères'**
   String get passwordHint;
 
   /// No description provided for @confirmPasswordHint.
   ///
-  /// In en, this message translates to:
-  /// **'Re-enter your password'**
+  /// In fr, this message translates to:
+  /// **'Confirmez votre mot de passe'**
   String get confirmPasswordHint;
 
   /// No description provided for @firstNameRequiredError.
   ///
-  /// In en, this message translates to:
-  /// **'This field is required'**
+  /// In fr, this message translates to:
+  /// **'Ce champ est obligatoire'**
   String get firstNameRequiredError;
 
   /// No description provided for @lastNameRequiredError.
   ///
-  /// In en, this message translates to:
-  /// **'This field is required'**
+  /// In fr, this message translates to:
+  /// **'Ce champ est obligatoire'**
   String get lastNameRequiredError;
 
   /// No description provided for @emailRequiredError.
   ///
-  /// In en, this message translates to:
-  /// **'Email is required'**
+  /// In fr, this message translates to:
+  /// **'L\'email est requis'**
   String get emailRequiredError;
 
   /// No description provided for @emailValidError.
   ///
-  /// In en, this message translates to:
-  /// **'Please enter a valid email address'**
+  /// In fr, this message translates to:
+  /// **'Veuillez entrer une adresse email valide'**
   String get emailValidError;
 
   /// No description provided for @phoneRequiredError.
   ///
-  /// In en, this message translates to:
-  /// **'Phone number is required'**
+  /// In fr, this message translates to:
+  /// **'Le numéro de téléphone est requis'**
   String get phoneRequiredError;
 
   /// No description provided for @dobRequiredError.
   ///
-  /// In en, this message translates to:
-  /// **'Date of birth is required'**
+  /// In fr, this message translates to:
+  /// **'La date de naissance est requise'**
   String get dobRequiredError;
 
   /// No description provided for @passwordRequiredError.
   ///
-  /// In en, this message translates to:
-  /// **'Password is required'**
+  /// In fr, this message translates to:
+  /// **'Le mot de passe est requis'**
   String get passwordRequiredError;
 
   /// No description provided for @passwordLengthError.
   ///
-  /// In en, this message translates to:
-  /// **'Password must be at least 8 characters'**
+  /// In fr, this message translates to:
+  /// **'Le mot de passe doit contenir au moins 8 caractères'**
   String get passwordLengthError;
 
   /// No description provided for @confirmPasswordRequiredError.
   ///
-  /// In en, this message translates to:
-  /// **'Please confirm your password'**
+  /// In fr, this message translates to:
+  /// **'Veuillez confirmer votre mot de passe'**
   String get confirmPasswordRequiredError;
 
   /// No description provided for @passwordMatchError.
   ///
-  /// In en, this message translates to:
-  /// **'Passwords do not match'**
+  /// In fr, this message translates to:
+  /// **'Les mots de passe ne correspondent pas'**
   String get passwordMatchError;
 
   /// No description provided for @cityRequiredError.
   ///
-  /// In en, this message translates to:
-  /// **'Please select a city'**
+  /// In fr, this message translates to:
+  /// **'Veuillez sélectionner une ville'**
   String get cityRequiredError;
 
   /// No description provided for @pharmacyLoadError.
   ///
-  /// In en, this message translates to:
-  /// **'Error loading pharmacies: {error}'**
+  /// In fr, this message translates to:
+  /// **'Erreur lors du chargement des pharmacies: {error}'**
   String pharmacyLoadError(String error);
 
   /// No description provided for @noPharmaciesError.
   ///
-  /// In en, this message translates to:
-  /// **'No pharmacies available.'**
+  /// In fr, this message translates to:
+  /// **'Aucune pharmacie disponible.'**
   String get noPharmaciesError;
 
-  /// Display the number of sales recorded with proper pluralization
+  /// Affiche le nombre de ventes enregistrées avec la bonne pluralisation
   ///
-  /// In en, this message translates to:
-  /// **'{count,plural, =0{No sales recorded} =1{1 sale recorded} other{{count} sales recorded}}'**
+  /// In fr, this message translates to:
+  /// **'{count,plural, =0{Aucune vente enregistrée} =1{1 vente enregistrée} other{{count} ventes enregistrées}}'**
   String salesRecorded(int count);
 
   /// No description provided for @notifications.
   ///
-  /// In en, this message translates to:
+  /// In fr, this message translates to:
   /// **'Notifications'**
   String get notifications;
 
   /// No description provided for @markAsRead.
   ///
-  /// In en, this message translates to:
-  /// **'Mark as read'**
+  /// In fr, this message translates to:
+  /// **'Marquer comme lu'**
   String get markAsRead;
 
   /// No description provided for @noNotifications.
   ///
-  /// In en, this message translates to:
-  /// **'No notifications'**
+  /// In fr, this message translates to:
+  /// **'Aucune notification'**
   String get noNotifications;
 
   /// No description provided for @notificationsDescription.
   ///
-  /// In en, this message translates to:
-  /// **'You will be notified of new trainings and available badges'**
+  /// In fr, this message translates to:
+  /// **'Vous serez notifié des nouvelles formations\net badges disponibles'**
   String get notificationsDescription;
 
   /// No description provided for @notificationDeleted.
   ///
-  /// In en, this message translates to:
-  /// **'Notification deleted'**
+  /// In fr, this message translates to:
+  /// **'Notification supprimée'**
   String get notificationDeleted;
 
   /// No description provided for @formationNotFound.
   ///
-  /// In en, this message translates to:
-  /// **'Training not found'**
+  /// In fr, this message translates to:
+  /// **'Formation introuvable'**
   String get formationNotFound;
 
   /// No description provided for @authErrorUserNotFound.
   ///
-  /// In en, this message translates to:
-  /// **'User not found'**
+  /// In fr, this message translates to:
+  /// **'Utilisateur introuvable'**
   String get authErrorUserNotFound;
 
   /// No description provided for @authErrorWrongPassword.
   ///
-  /// In en, this message translates to:
-  /// **'Incorrect password'**
+  /// In fr, this message translates to:
+  /// **'Mot de passe incorrect'**
   String get authErrorWrongPassword;
 
   /// No description provided for @authErrorEmailAlreadyInUse.
   ///
-  /// In en, this message translates to:
-  /// **'Email already in use'**
+  /// In fr, this message translates to:
+  /// **'Cet email est déjà utilisé'**
   String get authErrorEmailAlreadyInUse;
 
   /// No description provided for @authErrorInvalidEmail.
   ///
-  /// In en, this message translates to:
-  /// **'Invalid email'**
+  /// In fr, this message translates to:
+  /// **'Adresse email invalide'**
   String get authErrorInvalidEmail;
 
   /// No description provided for @authErrorWeakPassword.
   ///
-  /// In en, this message translates to:
-  /// **'Password is too weak'**
+  /// In fr, this message translates to:
+  /// **'Le mot de passe est trop faible'**
   String get authErrorWeakPassword;
 
   /// No description provided for @authErrorGeneric.
   ///
-  /// In en, this message translates to:
-  /// **'An error occurred. Please try again.'**
+  /// In fr, this message translates to:
+  /// **'Une erreur s\'est produite. Veuillez réessayer.'**
   String get authErrorGeneric;
 
   /// No description provided for @authErrorTooManyRequests.
   ///
-  /// In en, this message translates to:
-  /// **'Too many requests. Please try again later.'**
+  /// In fr, this message translates to:
+  /// **'Trop de tentatives. Veuillez réessayer plus tard.'**
   String get authErrorTooManyRequests;
 
   /// No description provided for @deleteAccount.
   ///
-  /// In en, this message translates to:
-  /// **'Delete Account'**
+  /// In fr, this message translates to:
+  /// **'Supprimer le compte'**
   String get deleteAccount;
 
   /// No description provided for @deleteAccountTitle.
   ///
-  /// In en, this message translates to:
-  /// **'Confirm Account Deletion'**
+  /// In fr, this message translates to:
+  /// **'Confirmer la suppression du compte'**
   String get deleteAccountTitle;
 
   /// No description provided for @deleteAccountConfirmation.
   ///
-  /// In en, this message translates to:
-  /// **'Are you sure you want to delete your account? This action is irreversible and all your data will be permanently removed.'**
+  /// In fr, this message translates to:
+  /// **'Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible et toutes vos données seront définitivement supprimées.'**
   String get deleteAccountConfirmation;
 
   /// No description provided for @deleteAccountConfirm.
   ///
-  /// In en, this message translates to:
-  /// **'Permanently Delete'**
+  /// In fr, this message translates to:
+  /// **'Supprimer définitivement'**
   String get deleteAccountConfirm;
 
   /// No description provided for @recentLoginRequiredError.
   ///
-  /// In en, this message translates to:
-  /// **'For security reasons, this action requires a recent login. Please log out and sign in again before deleting your account.'**
+  /// In fr, this message translates to:
+  /// **'Pour des raisons de sécurité, cette action nécessite une connexion récente. Veuillez vous déconnecter et vous reconnecter avant de supprimer votre compte.'**
   String get recentLoginRequiredError;
 
   /// No description provided for @saleSuccessMessage.
   ///
-  /// In en, this message translates to:
-  /// **'Sale recorded successfully!'**
+  /// In fr, this message translates to:
+  /// **'Vente enregistrée avec succès!'**
   String get saleSuccessMessage;
 
   /// No description provided for @giftAvailableTitle.
   ///
-  /// In en, this message translates to:
-  /// **'Gift Available!'**
+  /// In fr, this message translates to:
+  /// **'Cadeau disponible !'**
   String get giftAvailableTitle;
 
   /// No description provided for @giftAvailableMessage.
   ///
-  /// In en, this message translates to:
-  /// **'This pharmacy has assigned gifts. Do you want to offer one to the customer?'**
+  /// In fr, this message translates to:
+  /// **'Cette pharmacie a des cadeaux assignés. Voulez-vous en offrir un au client ?'**
   String get giftAvailableMessage;
 
   /// No description provided for @noThanks.
   ///
-  /// In en, this message translates to:
-  /// **'No, thanks'**
+  /// In fr, this message translates to:
+  /// **'Non, merci'**
   String get noThanks;
 
   /// No description provided for @yesOffer.
   ///
-  /// In en, this message translates to:
-  /// **'Yes, offer'**
+  /// In fr, this message translates to:
+  /// **'Oui, offrir'**
   String get yesOffer;
 
   /// No description provided for @offerGift.
   ///
-  /// In en, this message translates to:
-  /// **'Offer a Gift'**
+  /// In fr, this message translates to:
+  /// **'Offrir un cadeau'**
   String get offerGift;
 
   /// No description provided for @selectGift.
   ///
-  /// In en, this message translates to:
-  /// **'Select a gift'**
+  /// In fr, this message translates to:
+  /// **'Sélectionner le cadeau'**
   String get selectGift;
 
   /// No description provided for @giftQuantityHint.
   ///
-  /// In en, this message translates to:
-  /// **'Number of gifts'**
+  /// In fr, this message translates to:
+  /// **'Nombre de cadeaux'**
   String get giftQuantityHint;
 
   /// No description provided for @fieldRequired.
   ///
-  /// In en, this message translates to:
-  /// **'Required'**
+  /// In fr, this message translates to:
+  /// **'Requis'**
   String get fieldRequired;
 
   /// No description provided for @fieldInvalid.
   ///
-  /// In en, this message translates to:
-  /// **'Invalid'**
+  /// In fr, this message translates to:
+  /// **'Invalide'**
   String get fieldInvalid;
 
   /// No description provided for @insufficientStock.
   ///
-  /// In en, this message translates to:
-  /// **'Insufficient stock'**
+  /// In fr, this message translates to:
+  /// **'Stock insuffisant'**
   String get insufficientStock;
 
   /// No description provided for @clientInfoOptional.
   ///
-  /// In en, this message translates to:
-  /// **'Customer Information (Optional)'**
+  /// In fr, this message translates to:
+  /// **'Informations client (Optionnel)'**
   String get clientInfoOptional;
 
   /// No description provided for @confirm.
   ///
-  /// In en, this message translates to:
-  /// **'Confirm'**
+  /// In fr, this message translates to:
+  /// **'Confirmer'**
   String get confirm;
 
   /// No description provided for @giftRecordedSuccess.
   ///
-  /// In en, this message translates to:
-  /// **'Gift recorded successfully'**
+  /// In fr, this message translates to:
+  /// **'Cadeau enregistré avec succès'**
   String get giftRecordedSuccess;
 
   /// No description provided for @errorOccurred.
   ///
-  /// In en, this message translates to:
-  /// **'Error: {error}'**
+  /// In fr, this message translates to:
+  /// **'Erreur: {error}'**
   String errorOccurred(String error);
 
   /// No description provided for @pluxeePointsAvailable.
   ///
-  /// In en, this message translates to:
-  /// **'Available Pluxee points'**
+  /// In fr, this message translates to:
+  /// **'Points Pluxee disponibles'**
   String get pluxeePointsAvailable;
 
   /// No description provided for @pointsAwaitingValidation.
   ///
-  /// In en, this message translates to:
-  /// **'Awaiting validation'**
+  /// In fr, this message translates to:
+  /// **'En attente de validation'**
   String get pointsAwaitingValidation;
 
   /// No description provided for @pointsAvailableInfo.
   ///
-  /// In en, this message translates to:
-  /// **'Validated points you can convert into a Pluxee top-up.'**
+  /// In fr, this message translates to:
+  /// **'Points validés que vous pouvez convertir en recharge Pluxee.'**
   String get pointsAvailableInfo;
 
   /// No description provided for @pointsAwaitingValidationInfo.
   ///
-  /// In en, this message translates to:
-  /// **'Sum of the points from your recorded sales that are not validated yet.'**
+  /// In fr, this message translates to:
+  /// **'Somme des points de vos ventes enregistrées, pas encore validées.'**
   String get pointsAwaitingValidationInfo;
 
   /// No description provided for @totalPointsInfo.
   ///
-  /// In en, this message translates to:
-  /// **'Total of your validated points, including those already exchanged for Pluxee.'**
+  /// In fr, this message translates to:
+  /// **'Total de vos points validés, y compris ceux déjà échangés en Pluxee.'**
   String get totalPointsInfo;
 
   /// No description provided for @pointsAvailableInfoDermo.
   ///
-  /// In en, this message translates to:
-  /// **'Validated points available on your account.'**
+  /// In fr, this message translates to:
+  /// **'Points validés disponibles sur votre compte.'**
   String get pointsAvailableInfoDermo;
 
   /// No description provided for @totalPointsInfoDermo.
   ///
-  /// In en, this message translates to:
-  /// **'Total of your validated points.'**
+  /// In fr, this message translates to:
+  /// **'Total de vos points validés.'**
   String get totalPointsInfoDermo;
 
   /// No description provided for @dinarEquivalent.
   ///
-  /// In en, this message translates to:
-  /// **'worth {amount} TND'**
+  /// In fr, this message translates to:
+  /// **'soit {amount} TND'**
   String dinarEquivalent(String amount);
 
   /// No description provided for @pluxeePointsReserved.
   ///
-  /// In en, this message translates to:
-  /// **'{points} pts held by a Pluxee request in progress'**
+  /// In fr, this message translates to:
+  /// **'{points} pts réservés par une demande Pluxee en cours'**
   String pluxeePointsReserved(String points);
 
   /// No description provided for @quizPointsCalculating.
   ///
-  /// In en, this message translates to:
-  /// **'Calculating your points…'**
+  /// In fr, this message translates to:
+  /// **'Calcul de vos points…'**
   String get quizPointsCalculating;
 
   /// No description provided for @quizPointsToBeConfirmed.
   ///
-  /// In en, this message translates to:
-  /// **'Points awaiting confirmation'**
+  /// In fr, this message translates to:
+  /// **'Points en attente de confirmation'**
   String get quizPointsToBeConfirmed;
 
   /// No description provided for @quizCapReached.
   ///
-  /// In en, this message translates to:
-  /// **'Quiz points limit reached: quizzes can only make up a limited share of your total points. You received {granted} of the {requested} points.'**
+  /// In fr, this message translates to:
+  /// **'Plafond des points quiz atteint : les quiz ne peuvent représenter qu’une part limitée de votre total de points. Vous recevez {granted} points sur {requested}.'**
   String quizCapReached(int granted, int requested);
 }
 
@@ -1988,7 +1990,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en', 'fr'].contains(locale.languageCode);
+      <String>['fr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -1997,8 +1999,6 @@ class _AppLocalizationsDelegate
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'en':
-      return AppLocalizationsEn();
     case 'fr':
       return AppLocalizationsFr();
   }

@@ -47,17 +47,17 @@ class _IntroductionScreenCustomState extends State<IntroductionScreenCustom>
       (t) => _RewardsScene(t: t),
     ),
     _IntroPage(
-      'Objectifs',
+      'Challenges',
       'Stimulez vos ventes grâce à des objectifs définis régulièrement.',
       (t) => _GoalsScene(t: t),
     ),
     _IntroPage(
-      'Challenges',
+      'Badges',
       'Débloquez les badges et relevez les défis. Des cadeaux vous attendent !',
       (t) => _BadgesScene(t: t),
     ),
     _IntroPage(
-      'Formations',
+      'Formations & Quiz',
       'Apprenez. Conseillez mieux. Gagnez plus.',
       (t) => _TrainingScene(t: t),
     ),
@@ -492,7 +492,7 @@ class _RewardsScene extends StatelessWidget {
             ),
           ),
         ),
-        // Capsules falling from the balance into the voucher.
+        // Ribbons falling from the balance into the voucher.
         for (var i = 0; i < 4; i++)
           Builder(
             builder: (context) {
@@ -500,16 +500,15 @@ class _RewardsScene extends StatelessWidget {
               final x = (i - 1.5) * 34 + math.sin(p * math.pi * 2 + i) * 8;
               return Positioned(
                 top: 74 + 96 * Curves.easeIn.transform(p),
-                left: 160 + x - 13,
+                left: 160 + x - 11,
                 child: Opacity(
                   opacity: math.sin(p * math.pi).clamp(0.0, 1.0),
                   child: Transform.rotate(
                     angle: p * 5 + i,
-                    child: const Capsule(
-                      width: 26,
-                      height: 12,
-                      left: AppColors.amber,
-                      right: Colors.white,
+                    child: const BrandGlyph(
+                      size: 22,
+                      color: AppColors.amber,
+                      accent: Colors.white,
                     ),
                   ),
                 ),
@@ -709,18 +708,20 @@ class _RingPainter extends CustomPainter {
       oldDelegate.progress != progress;
 }
 
-/// 4 — A blister pack of badges lighting up one by one under a trophy.
+/// 4 — A blister pack of badges lighting up one by one under a medal.
 class _BadgesScene extends StatelessWidget {
   final double t;
   const _BadgesScene({required this.t});
 
+  // Badge marks only: medals, rosettes and shields like the ones earned in
+  // the app.
   static const _icons = [
-    Icons.star_rounded,
-    Icons.bolt_rounded,
-    Icons.favorite_rounded,
-    Icons.workspace_premium_rounded,
-    Icons.local_fire_department_rounded,
     Icons.military_tech_rounded,
+    Icons.workspace_premium_rounded,
+    Icons.verified_rounded,
+    Icons.shield_rounded,
+    Icons.stars_rounded,
+    Icons.emoji_events_rounded,
   ];
 
   @override
@@ -758,7 +759,7 @@ class _BadgesScene extends StatelessWidget {
           child: Transform.rotate(
             angle: -0.12,
             child: const BlisterIcon(
-              icon: Icons.emoji_events_rounded,
+              icon: Icons.military_tech_rounded,
               tone: Tone.indigo,
               size: 92,
             ),

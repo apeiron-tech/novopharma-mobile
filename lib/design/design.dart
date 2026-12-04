@@ -23,7 +23,7 @@
 ///    [AppText.body]; small captions in [AppText.label].
 ///  * Shared controls: [AppSearchField], [SegmentedTabs], [SelectPill],
 ///    [GlassBottomBar], [StatBlock], [PrimaryButton], [SecondaryButton].
-///  * The logo is code: [BrandMark], [BrandLogo], [BrandTile].
+///  * The logo is code: [BrandTile], [BrandLogo], [BrandGlyph].
 ///
 /// How it moves
 ///  * Anything tappable goes through [Pressable] (or a button built on it).

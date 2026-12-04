@@ -109,13 +109,10 @@ class _QuizQuestionScreenState extends State<QuizQuestionScreen> {
       // Previously an error here left the user on an endless spinner
       // (activeQuizState was already cleared). Tell them and leave the quiz.
       if (mounted) {
-        final isEn = Localizations.localeOf(context).languageCode == 'en';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              isEn
-                  ? 'Could not submit your quiz. Please check your connection and try again.'
-                  : 'Impossible de soumettre le quiz. Vérifiez votre connexion et réessayez.',
+              'Impossible de soumettre le quiz. Vérifiez votre connexion et réessayez.',
             ),
             backgroundColor: AppColors.coralDeep,
           ),
@@ -142,14 +139,10 @@ class _QuizQuestionScreenState extends State<QuizQuestionScreen> {
   }
 
   Future<void> _handleExitQuiz() async {
-    final locale = Localizations.localeOf(context).languageCode;
-    final isEn = locale == 'en';
-    final title = isEn ? 'Exit Quiz?' : 'Quitter le quiz ?';
-    final content = isEn
-        ? 'If you exit now, your current progress will be submitted and it will count as an attempt.'
-        : 'Si vous quittez maintenant, votre progression actuelle sera soumise et cela comptera comme une tentative.';
-    final cancelText = isEn ? 'Cancel' : 'Annuler';
-    final exitText = isEn ? 'Exit' : 'Quitter';
+    const title = 'Quitter le quiz ?';
+    const content = 'Si vous quittez maintenant, votre progression actuelle sera soumise et cela comptera comme une tentative.';
+    const cancelText = 'Annuler';
+    const exitText = 'Quitter';
 
     final bool? shouldExit = await showDialog<bool>(
       context: context,

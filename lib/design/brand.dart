@@ -4,184 +4,16 @@ import 'package:flutter/material.dart';
 
 import 'tokens.dart';
 
-/// The MyChallenge mark: a capsule on its way up, split by a bolt.
+/// The MyChallenge mark: the N of the previous logo, drawn as one ribbon. It
+/// comes in low on the left, turns over the top, drops, and leaves high on
+/// the right — where it picks up the mint of a win.
 ///
-/// The capsule is the pharmacy counter; the bolt-shaped seam is the
-/// challenge — and a nod to the zigzag of the previous logo. The leading
-/// half is mint, the colour of the cross above the door.
+/// On its indigo tile it is the logo: the app icon, the launch screen and
+/// [BrandLogo]. Without the tile it is the glyph: the loader, the confetti
+/// and anywhere a small decorative mark is needed.
 ///
-/// [join] and [spark] animate it: at 0 the two halves are apart and the
-/// sparkle is hidden, at 1 the mark is complete.
-class BrandMark extends StatelessWidget {
-  final double size;
-  final bool onDark;
-  final double join;
-  final double spark;
-
-  const BrandMark({
-    super.key,
-    this.size = 48,
-    this.onDark = true,
-    this.join = 1,
-    this.spark = 1,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox.square(
-      dimension: size,
-      child: CustomPaint(
-        painter: BrandMarkPainter(onDark: onDark, join: join, spark: spark),
-      ),
-    );
-  }
-}
-
-class BrandMarkPainter extends CustomPainter {
-  final bool onDark;
-  final double join;
-  final double spark;
-
-  const BrandMarkPainter({this.onDark = true, this.join = 1, this.spark = 1});
-
-  static const double _tilt = -38 * math.pi / 180;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    paintMark(canvas, Offset.zero & size, onDark: onDark, join: join, spark: spark);
-  }
-
-  /// Paints the mark inside [rect]. Shared by the widget, the app-icon tile
-  /// and the asset renderer so there is a single source for the logo.
-  static void paintMark(
-    Canvas canvas,
-    Rect rect, {
-    bool onDark = true,
-    double join = 1,
-    double spark = 1,
-  }) {
-    final s = rect.shortestSide;
-    final length = s * 0.70;
-    final thickness = s * 0.34;
-    final h = thickness / 2;
-    final a = length * 0.10;
-    final gap = s * 0.034;
-
-    final capsule = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(center: Offset.zero, width: length, height: thickness),
-          Radius.circular(h),
-        ),
-      );
-
-    // The bolt, top to bottom, in the capsule's own coordinates.
-    final seam = [
-      Offset(a, -h * 1.2),
-      Offset(-a, h * 0.14),
-      Offset(a, -h * 0.14),
-      Offset(-a, h * 1.2),
-    ];
-
-    Path half(double side) {
-      final polygon = Path()..moveTo(side * length, -h * 1.2);
-      for (final p in seam) {
-        polygon.lineTo(p.dx + side * gap / 2, p.dy);
-      }
-      polygon
-        ..lineTo(side * length, h * 1.2)
-        ..close();
-      return Path.combine(PathOperation.intersect, capsule, polygon);
-    }
-
-    final trailColors = onDark
-        ? const [Colors.white, Color(0xFFDADBFF)]
-        : const [AppColors.indigoBright, AppColors.indigoDeep];
-    const leadColors = [AppColors.mintBright, AppColors.mint];
-
-    final t = join.clamp(0.0, 1.0);
-    final apart = (1 - t) * s * 0.26;
-    final alpha = t;
-
-    canvas.save();
-    canvas.translate(
-      rect.left + rect.width * 0.47,
-      rect.top + rect.height * 0.54,
-    );
-    canvas.rotate(_tilt);
-
-    final bounds =
-        Rect.fromCenter(center: Offset.zero, width: length, height: thickness);
-
-    void drawHalf(double side, List<Color> colors) {
-      canvas.save();
-      canvas.translate(side * apart, 0);
-      canvas.drawPath(
-        half(side),
-        Paint()
-          ..isAntiAlias = true
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              colors[0].withValues(alpha: alpha),
-              colors[1].withValues(alpha: alpha),
-            ],
-          ).createShader(bounds),
-      );
-      canvas.restore();
-    }
-
-    drawHalf(-1, trailColors);
-    drawHalf(1, leadColors);
-    canvas.restore();
-
-    // The sparkle off the leading tip: the win.
-    final k = spark.clamp(0.0, 1.0);
-    if (k > 0) {
-      final sparkColor = onDark ? Colors.white : AppColors.indigo;
-      _star(
-        canvas,
-        Offset(rect.left + rect.width * 0.83, rect.top + rect.height * 0.19),
-        s * 0.092 * k,
-        sparkColor,
-      );
-      _star(
-        canvas,
-        Offset(rect.left + rect.width * 0.66, rect.top + rect.height * 0.105),
-        s * 0.04 * k,
-        sparkColor.withValues(alpha: 0.75),
-      );
-    }
-  }
-
-  static void _star(Canvas canvas, Offset c, double r, Color color) {
-    if (r <= 0) return;
-    final q = r * 0.16;
-    final path = Path()
-      ..moveTo(c.dx, c.dy - r)
-      ..quadraticBezierTo(c.dx + q, c.dy - q, c.dx + r, c.dy)
-      ..quadraticBezierTo(c.dx + q, c.dy + q, c.dx, c.dy + r)
-      ..quadraticBezierTo(c.dx - q, c.dy + q, c.dx - r, c.dy)
-      ..quadraticBezierTo(c.dx - q, c.dy - q, c.dx, c.dy - r)
-      ..close();
-    canvas.drawPath(path, Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(BrandMarkPainter oldDelegate) =>
-      oldDelegate.onDark != onDark ||
-      oldDelegate.join != join ||
-      oldDelegate.spark != spark;
-}
-
-/// The monogram: the N of the previous logo, drawn as one ribbon through an
-/// indigo tile. It comes in low on the left, turns over the top, drops, and
-/// leaves high on the right — where it picks up the mint of a win.
-///
-/// This is the app icon and the launch screen. [from] and [to] are the part
-/// of the ribbon that is drawn, as fractions of its length, so the launch
-/// animation can run it through the tile.
+/// [from] and [to] are the part of the ribbon that is drawn, as fractions of
+/// its length, so it can be animated along its own path.
 class BrandMonogram {
   BrandMonogram._();
 
@@ -189,8 +21,12 @@ class BrandMonogram {
   static const double _turn = 0.076;
   static const double _weight = 0.074;
 
+  /// Stroke of the glyph as a fraction of its box: heavier than on the tile,
+  /// so it holds at loader sizes.
+  static const double glyphWeight = 0.115;
+
   /// Centre line of the ribbon inside [art], running [reach] past its left
-  /// and right edges.
+  /// and right edges (or stopping short of them when negative).
   static Path ribbon(Rect art, {double reach = 0}) {
     final s = art.shortestSide;
     final c = art.center;
@@ -301,9 +137,100 @@ class BrandMonogram {
       );
     }
   }
+
+  /// Centre line of the glyph inside [box]: the ribbon, stopped short of the
+  /// edges so its round ends stay inside.
+  static Path glyph(Rect box) =>
+      ribbon(box, reach: -box.shortestSide * glyphWeight * 0.72);
+
+  /// Paints the ribbon alone, with round ends. [color] turns to [accent] on
+  /// the last rise.
+  static void paintGlyph(
+    Canvas canvas,
+    Rect box, {
+    required Color color,
+    required Color accent,
+    double from = 0,
+    double to = 1,
+  }) {
+    final a = from.clamp(0.0, 1.0);
+    final b = to.clamp(0.0, 1.0);
+    if (b <= a) return;
+
+    var path = glyph(box);
+    if (a > 0 || b < 1) {
+      final metric = path.computeMetrics().first;
+      path = metric.extractPath(metric.length * a, metric.length * b);
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..isAntiAlias = true
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = box.shortestSide * glyphWeight
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..shader = LinearGradient(
+          colors: [color, color, accent],
+          stops: const [0, 0.58, 0.94],
+        ).createShader(box),
+    );
+  }
 }
 
-/// Paints the app icon: the N ribbon through its indigo tile.
+/// The ribbon without its tile: the brand's smallest unit.
+class BrandGlyph extends StatelessWidget {
+  final double size;
+  final Color color;
+  final Color accent;
+  final double from;
+  final double to;
+
+  const BrandGlyph({
+    super.key,
+    this.size = 24,
+    this.color = AppColors.indigo,
+    this.accent = AppColors.mint,
+    this.from = 0,
+    this.to = 1,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: size,
+      child: CustomPaint(painter: _GlyphPainter(color, accent, from, to)),
+    );
+  }
+}
+
+class _GlyphPainter extends CustomPainter {
+  final Color color;
+  final Color accent;
+  final double from;
+  final double to;
+
+  const _GlyphPainter(this.color, this.accent, this.from, this.to);
+
+  @override
+  void paint(Canvas canvas, Size size) => BrandMonogram.paintGlyph(
+        canvas,
+        Offset.zero & size,
+        color: color,
+        accent: accent,
+        from: from,
+        to: to,
+      );
+
+  @override
+  bool shouldRepaint(_GlyphPainter oldDelegate) =>
+      oldDelegate.color != color ||
+      oldDelegate.accent != accent ||
+      oldDelegate.from != from ||
+      oldDelegate.to != to;
+}
+
+/// Paints the logo: the N ribbon through its indigo tile.
 ///
 /// With [corner] at 0 the tile is full-bleed, so the OS can apply its own
 /// mask; otherwise it is the corner radius as a fraction of the side.
@@ -402,7 +329,7 @@ class BrandWordmark extends StatelessWidget {
   }
 }
 
-/// Mark and name side by side. [height] is the height of the mark.
+/// Tile and name side by side. [height] is the height of the tile.
 class BrandLogo extends StatelessWidget {
   final double height;
   final bool onDark;
@@ -417,8 +344,8 @@ class BrandLogo extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          BrandMark(size: height, onDark: onDark),
-          SizedBox(width: height * 0.16),
+          BrandTile(size: height),
+          SizedBox(width: height * 0.3),
           BrandWordmark(
             size: height * 0.66,
             color: onDark ? Colors.white : AppColors.ink,

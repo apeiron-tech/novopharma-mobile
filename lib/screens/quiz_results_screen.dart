@@ -48,7 +48,7 @@ class _QuizResultsScreenState extends State<QuizResultsScreen> {
       final bool hasWon =
           widget.correctAnswers >= widget.quiz.effectiveMinCorrectAnswers;
       if (hasWon && widget.totalQuestions > 0) {
-        // The earned win: capsules rain over the congratulation dialog.
+        // The earned win: ribbons rain over the congratulation dialog.
         celebrate(context);
         showDialog(
           context: context,
@@ -115,9 +115,10 @@ class _QuizResultsScreenState extends State<QuizResultsScreen> {
   String _pointsLabel(AppLocalizations l10n) {
     if (_isSettling) return l10n.quizPointsCalculating;
     final points = _knownPoints;
-    return points != null
+    if (points == null) return l10n.quizPointsToBeConfirmed;
+    return points > 0
         ? l10n.youEarnedPoints(points)
-        : l10n.quizPointsToBeConfirmed;
+        : l10n.quizNoPointsEarned;
   }
 
   @override
