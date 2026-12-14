@@ -78,6 +78,28 @@ class VideoSource {
         })
       : Uri.parse(url);
 
+  /// Whether the link itself says the video is vertical.
+  bool get isShort =>
+      kind == VideoSourceKind.youtube &&
+      (Uri.tryParse(url)?.pathSegments.contains('shorts') ?? false);
+
+  /// Public description of the video, which gives its dimensions. Null for
+  /// the kinds that have none.
+  Uri? get oEmbedUri => switch (kind) {
+    // Asked in the /shorts/ form whatever the original link: in any other
+    // form YouTube describes vertical videos as 16:9. Landscape videos keep
+    // their real shape either way.
+    VideoSourceKind.youtube => Uri.https('www.youtube.com', '/oembed', {
+      'format': 'json',
+      'url': 'https://www.youtube.com/shorts/$videoId',
+    }),
+    VideoSourceKind.vimeo => Uri.https('vimeo.com', '/api/oembed.json', {
+      'url':
+          'https://vimeo.com/$videoId${privacyHash == null ? '' : '/$privacyHash'}',
+    }),
+    _ => null,
+  };
+
   static String? _youtubeIdOf(Uri uri) {
     final host = uri.host.toLowerCase();
     final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();

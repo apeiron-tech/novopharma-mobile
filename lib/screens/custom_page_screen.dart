@@ -206,7 +206,9 @@ class _CustomPageScreenState extends State<CustomPageScreen> {
   Widget build(BuildContext context) {
     final controller = _youtubeController;
     return _buildScaffold(
-      controller != null ? AppYoutubePlayer(controller: controller) : null,
+      controller != null
+          ? AppYoutubePlayer(controller: controller, url: _page!.videoUrl!)
+          : null,
     );
   }
 
@@ -773,6 +775,9 @@ class _CustomPageScreenState extends State<CustomPageScreen> {
           _buildOpenVideoFrame()
         else
           PlayerFrame(
+            aspectRatio: _isVideoInitialized
+                ? _videoPlayerController?.value.aspectRatio
+                : null,
             child: _isVideoInitialized && _videoPlayerController != null
                 ? _buildNativeVideoPlayer(_videoPlayerController!)
                 : const SizedBox(

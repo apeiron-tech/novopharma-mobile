@@ -84,19 +84,45 @@ class ProductService {
     }
   }
 
+  /// Firestore rejects a `whereIn` filter with more than 30 values.
+  static const int _whereInLimit = 30;
+
+  /// Loads products by document id, keeping the order of [ids].
+  ///
+  /// Queries in batches of [_whereInLimit]: challenges and goals can list more
+  /// products than a single `whereIn` accepts. A failing batch is logged and
+  /// skipped so it doesn't hide the products of the others.
   Future<List<Product>> getProductsByIds(List<String> ids) async {
-    if (ids.isEmpty) {
-      return [];
-    }
+    // An empty id or one containing '/' makes the whole query throw.
+    final validIds = ids
+        .where((id) => id.isNotEmpty && !id.contains('/'))
+        .toSet()
+        .toList();
+
+    final batches = await Future.wait([
+      for (var i = 0; i < validIds.length; i += _whereInLimit)
+        _getProductBatch(validIds.skip(i).take(_whereInLimit).toList()),
+    ]);
+
+    final byId = {
+      for (final product in batches.expand((batch) => batch))
+        product.id: product,
+    };
+    return [
+      for (final id in validIds)
+        if (byId[id] case final product?) product,
+    ];
+  }
+
+  Future<List<Product>> _getProductBatch(List<String> ids) async {
     try {
       final querySnapshot = await _firestore
           .collection(_collection)
           .where(FieldPath.documentId, whereIn: ids)
           .get();
-      final List<Product> products = querySnapshot.docs
+      return querySnapshot.docs
           .map((doc) => Product.fromFirestore(doc))
           .toList();
-      return products;
     } catch (e) {
       print('Error fetching products by ids: $e');
       return [];

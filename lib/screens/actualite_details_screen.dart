@@ -46,7 +46,12 @@ class _ActualiteDetailsScreenState extends State<ActualiteDetailsScreen> {
     final controller = _youtubeController;
     return _buildScaffold(
       context,
-      controller != null ? AppYoutubePlayer(controller: controller) : null,
+      controller != null
+          ? AppYoutubePlayer(
+              controller: controller,
+              url: widget.actualite.youtubeVideoUrl!,
+            )
+          : null,
     );
   }
 

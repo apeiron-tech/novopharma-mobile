@@ -12,6 +12,7 @@ import '../design/design.dart';
 import '../utils/video_source.dart';
 import '../widgets/app_youtube_player.dart';
 import '../widgets/video_player_dialog.dart';
+import '../widgets/video_ratio.dart';
 
 /// Plays [url] inside the app, whatever it points at: a YouTube or Vimeo
 /// link, an uploaded file, or any other video page. Completes when the viewer
@@ -55,10 +56,18 @@ class _EmbedScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return VideoRatioBuilder(
+      source: source,
+      builder: (context, ratio) =>
+          PortraitLock(enabled: ratio < 1, child: _buildViewer(context, ratio)),
+    );
+  }
+
+  Widget _buildViewer(BuildContext context, double ratio) {
     final Widget player = switch (source.kind) {
       VideoSourceKind.youtube => _YoutubeView(url: source.url),
       VideoSourceKind.vimeo => AspectRatio(
-        aspectRatio: 16 / 9,
+        aspectRatio: ratio,
         child: _WebVideoView(uri: source.embedUri),
       ),
       _ => _WebVideoView(uri: source.embedUri),
@@ -159,7 +168,7 @@ class _YoutubeViewState extends State<_YoutubeView> {
     final controller = _controller;
     if (controller == null) return const _VideoError();
     if (_error == YoutubeError.none) {
-      return AppYoutubePlayer(controller: controller);
+      return AppYoutubePlayer(controller: controller, url: widget.url);
     }
     return _VideoError(
       message: switch (_error) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 import '../design/design.dart';
+import 'video_ratio.dart';
 
 class VideoPlayerDialog extends StatefulWidget {
   final String videoUrl;
@@ -58,11 +59,14 @@ class _VideoPlayerDialogState extends State<VideoPlayerDialog> {
         });
       }
     } catch (e) {
+      debugPrint('Video failed to load: $e');
       if (mounted) {
         setState(() {
           _hasError = true;
-          _errorMessage =
-              'Erreur lors du chargement de la vidéo: ${e.toString()}';
+          // Android's way of saying the phone has no decoder for this file.
+          _errorMessage = e.toString().contains('MediaCodec')
+              ? "Le format de cette vidéo n'est pas pris en charge par votre téléphone."
+              : 'Impossible de lire la vidéo. Vérifiez votre connexion et réessayez.';
         });
       }
     }
@@ -92,6 +96,13 @@ class _VideoPlayerDialogState extends State<VideoPlayerDialog> {
 
   @override
   Widget build(BuildContext context) {
+    return PortraitLock(
+      enabled: _isInitialized && _controller.value.aspectRatio < 1,
+      child: _buildViewer(),
+    );
+  }
+
+  Widget _buildViewer() {
     return Scaffold(
       backgroundColor: AppColors.ink,
       body: AnnotatedRegion<SystemUiOverlayStyle>(
