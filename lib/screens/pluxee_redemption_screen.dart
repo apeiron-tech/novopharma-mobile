@@ -69,10 +69,8 @@ class _PluxeeRedemptionScreenState extends State<PluxeeRedemptionScreen> {
                   final pluxeeCredits = pluxeeProvider.calculatePluxeeCredits(
                     _selectedPoints,
                   );
-                  final belowMinimum =
-                      _selectedPoints > 0 && _selectedPoints < 50;
                   final canSubmit =
-                      _selectedPoints >= 50 &&
+                      _selectedPoints > 0 &&
                       _selectedPoints <= availablePoints &&
                       !_isSubmitting;
 
@@ -141,23 +139,6 @@ class _PluxeeRedemptionScreenState extends State<PluxeeRedemptionScreen> {
                               _selectedPoints = double.tryParse(value) ?? 0.0;
                             });
                           },
-                        ),
-                        const SizedBox(height: 8),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: Text(
-                            l10n.minimumRedemptionAmount(50),
-                            style: AppText.label(
-                              size: 12.5,
-                              letterSpacing: 0,
-                              color: belowMinimum
-                                  ? AppColors.coralDeep
-                                  : AppColors.textMuted,
-                              weight: belowMinimum
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                            ),
-                          ),
                         ),
                         const SizedBox(height: 14),
 

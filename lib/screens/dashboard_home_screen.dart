@@ -507,9 +507,10 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
   }
 
   // ---------------------------------------------------------------------
-  // Balance — the glass card on ink. The big number is what can be converted
-  // right now, with its worth in dinars; the two figures below say what is
-  // still waiting for validation and what has been earned overall.
+  // Balance — the glass card on ink. The two figures on top say what is
+  // still waiting for validation and what has been earned overall; the big
+  // number below them is what can be converted right now, with its worth in
+  // dinars.
   // ---------------------------------------------------------------------
 
   Widget _buildBalanceCard(
@@ -538,6 +539,50 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // The second stat takes the width its content asks for, between
+            // two fifths and half of the row, and the first one the rest: on a
+            // 360 dp phone that keeps both labels to one line. Narrower still,
+            // a label takes two, and the figures stay level along the bottom.
+            LayoutBuilder(
+              builder: (context, row) => Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Consumer<PendingPointsProvider>(
+                      builder: (context, pending, _) => _balanceStat(
+                        label: l10n.pointsAwaitingValidation,
+                        info: l10n.pointsAwaitingValidationInfo,
+                        value: pending.pendingPoints,
+                        highlight: (pending.pendingPoints ?? 0) > 0,
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 2),
+                    child: Container(width: 1, height: 36, color: rule),
+                  ),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minWidth: row.maxWidth * 0.4,
+                      maxWidth: row.maxWidth * 0.5,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 18),
+                      child: _balanceStat(
+                        label: 'Total cumulé',
+                        info: isDermo
+                            ? l10n.totalPointsInfoDermo
+                            : l10n.totalPointsInfo,
+                        value: user.totalPointsValidated,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+            Container(height: 1, color: rule),
+            const SizedBox(height: 16 - _infoTouchTop),
             InfoLabel(
               label: isDermo
                   ? l10n.currentPointsBalance.replaceAll('\n', ' ')
@@ -605,50 +650,6 @@ class _DashboardHomeScreenState extends State<DashboardHomeScreen> {
                   ),
                 ),
             ],
-            const SizedBox(height: 18),
-            Container(height: 1, color: rule),
-            const SizedBox(height: 16 - _infoTouchTop),
-            // The second stat takes the width its content asks for, between
-            // two fifths and half of the row, and the first one the rest: on a
-            // 360 dp phone that keeps both labels to one line. Narrower still,
-            // a label takes two, and the figures stay level along the bottom.
-            LayoutBuilder(
-              builder: (context, row) => Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: Consumer<PendingPointsProvider>(
-                      builder: (context, pending, _) => _balanceStat(
-                        label: l10n.pointsAwaitingValidation,
-                        info: l10n.pointsAwaitingValidationInfo,
-                        value: pending.pendingPoints,
-                        highlight: (pending.pendingPoints ?? 0) > 0,
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 2),
-                    child: Container(width: 1, height: 36, color: rule),
-                  ),
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minWidth: row.maxWidth * 0.4,
-                      maxWidth: row.maxWidth * 0.5,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 18),
-                      child: _balanceStat(
-                        label: 'Total cumulé',
-                        info: isDermo
-                            ? l10n.totalPointsInfoDermo
-                            : l10n.totalPointsInfo,
-                        value: user.totalPointsValidated,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
             if (!isDermo) ...[
               const SizedBox(height: 20),
               PrimaryButton.coral(
