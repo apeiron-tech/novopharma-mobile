@@ -207,47 +207,29 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     LeaderboardProvider leaderboardProvider,
     AppLocalizations l10n,
   ) {
-    final leaderboardData = leaderboardProvider.leaderboardData;
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
-    final currentUserId = authProvider.firebaseUser?.uid;
-    final currentUserInList = leaderboardData.firstWhere(
-      (user) => user['userId'] == currentUserId,
-      orElse: () => {},
-    );
-    final String currentRankStr = currentUserInList.isNotEmpty
-        ? currentUserInList['rank'].toString()
-        : (leaderboardProvider.currentUserRank > 0
-            ? leaderboardProvider.currentUserRank.toString()
-            : '0');
+    final currentUserEntry = leaderboardProvider.currentUserEntry;
 
-    final leaderboardAuthProvider = Provider.of<AuthProvider>(
-      context,
-      listen: false,
-    );
-    final currentUserProfile = leaderboardAuthProvider.userProfile;
-    final userAvailablePoints = currentUserProfile?.availablePoints ?? 0;
+    // Rank within the user's category, taken from the whole ranking and not
+    // only from the rows shown so far.
+    final int rankValue = leaderboardProvider.currentUserRank;
+    final bool hasRank = rankValue > 0;
+    final String currentRankStr = '$rankValue';
 
-    final num validatedPoints =
-        currentUserProfile?.totalPointsValidated ??
-        (currentUserInList['totalPointsValidated'] as num?)?.toDouble() ??
+    // Cumulative points (validated + not yet validated): what the ranking is
+    // based on. Read from the ranking itself so rank and points always agree.
+    final num cumulativePoints =
+        (currentUserEntry?['pointsCumules'] as num?) ??
+        authProvider.userProfile?.totalPointsCumules ??
         0.0;
-    final bool hasRank = currentRankStr != '0';
-    final int? rankValue = int.tryParse(currentRankStr);
     final muted = Colors.white.withValues(alpha: 0.78);
     final figure = AppText.display(size: 40, color: Colors.white, height: 1.0);
 
-    Widget rank;
-    if (userAvailablePoints == 0) {
-      rank = Text('0', style: figure, maxLines: 1);
-    } else if (rankValue != null) {
-      rank = CountUp(
-        value: rankValue,
-        style: figure,
-        format: (v) => '#${v.round()}',
-      );
-    } else {
-      rank = Text('#$currentRankStr', style: figure, maxLines: 1);
-    }
+    final Widget rank = CountUp(
+      value: rankValue,
+      style: figure,
+      format: (v) => '#${v.round()}',
+    );
 
     return SoftCard(
       style: GlassStyle.dark,
@@ -284,7 +266,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
                     children: [
-                      CountUp(value: validatedPoints, style: figure),
+                      CountUp(value: cumulativePoints, style: figure),
                       const SizedBox(width: 6),
                       Text('pts', style: AppText.label(size: 15, color: muted)),
                     ],
@@ -308,9 +290,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                   child: Text(
                     l10n.rankOnMychallenge(
                       currentRankStr,
-                      leaderboardProvider.totalUsersCount > 0
-                          ? leaderboardProvider.totalUsersCount
-                          : leaderboardData.length,
+                      leaderboardProvider.totalUsersCount,
                     ),
                     style: AppText.body(
                       size: 13.5,
@@ -430,9 +410,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         medalColor = AppColors.silver;
     }
 
-    final num ptsVal = isCurrentUser
-        ? (authProvider.userProfile?.totalPointsValidated ?? (user['totalPointsValidated'] as num?)?.toDouble() ?? 0.0)
-        : ((user['totalPointsValidated'] ?? user['points'] ?? 0) as num);
+    final num ptsVal = (user['pointsCumules'] ?? user['points'] ?? 0) as num;
 
     final String name = '${user['name'] ?? ''}';
     final double avatarSize = position == 1 ? 66 : 52;
@@ -599,7 +577,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   ) {
     final isCurrentUser = user['userId'] == currentUserId;
     final String name = '${user['name'] ?? ''}';
-    final dynamic rowPoints = user['totalPointsValidated'] ?? user['points'];
+    final dynamic rowPoints = user['pointsCumules'] ?? user['points'];
 
     Widget row = SoftCard(
       radius: AppRadii.md,
@@ -617,9 +595,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 maxLines: 1,
                 style: AppText.display(
                   size: 19,
-                  color: isCurrentUser
-                      ? AppColors.indigo
-                      : AppColors.textMuted,
+                  color: isCurrentUser ? AppColors.indigo : AppColors.textMuted,
                 ),
               ),
             ),

@@ -504,7 +504,7 @@ class _CongratulationDialogState extends State<_CongratulationDialog> {
           const SizedBox(height: 20),
           // Congrats message
           Text(
-            "wwwelyé vous gagné le quiz",
+            "Bravo vous gagné le quiz",
             textAlign: TextAlign.center,
             style: AppText.display(size: 25, color: Colors.white),
           ),
