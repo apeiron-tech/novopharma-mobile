@@ -2,9 +2,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:novopharma/controllers/basket_provider.dart';
+import 'package:novopharma/models/basket.dart';
 import 'package:novopharma/models/basket_item.dart';
 import 'package:novopharma/services/gift_eligibility_service.dart';
 import 'package:novopharma/widgets/app_network_image.dart';
+import 'package:novopharma/widgets/client_details_sheet.dart';
+import 'package:novopharma/widgets/trade_offer_dialog.dart';
 import 'package:novopharma/design/design.dart';
 
 class BasketScreen extends StatefulWidget {
@@ -15,19 +18,136 @@ class BasketScreen extends StatefulWidget {
 }
 
 class _BasketScreenState extends State<BasketScreen> {
-  final TextEditingController _nomController = TextEditingController();
-  final TextEditingController _prenomController = TextEditingController();
-  final TextEditingController _phoneController = TextEditingController();
+  /// Opens the optional "Coordonnées client" form and saves it on the basket.
+  Future<void> _editClientDetails(
+    BuildContext context,
+    BasketProvider provider,
+  ) async {
+    final basket = provider.currentBasket;
+    if (basket == null) return;
 
-  @override
-  void dispose() {
-    _nomController.dispose();
-    _prenomController.dispose();
-    _phoneController.dispose();
-    super.dispose();
+    final result = await showClientDetailsSheet(
+      context,
+      initial: ClientDetails(
+        nom: basket.clientNom ?? '',
+        prenom: basket.clientPrenom ?? '',
+        phone: basket.clientPhone ?? '',
+        birthDate: basket.clientBirthDateValue,
+      ),
+    );
+    if (result == null) return;
+
+    final saved = await provider.saveClientDetails(
+      nom: result.nom,
+      prenom: result.prenom,
+      phone: result.phone,
+      birthDate: result.birthDateIso,
+    );
+    if (!saved && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            provider.errorMessage ??
+                "Erreur lors de l'enregistrement des coordonnées.",
+          ),
+          backgroundColor: AppColors.coralDeep,
+        ),
+      );
+    }
+  }
+
+  /// The first Trade offer the basket has started without reaching its
+  /// threshold: it holds eligible products and the gift is still in stock.
+  GiftThresholdEvaluation? _pendingTradeOffer(BasketProvider provider) {
+    for (final eval in provider.giftEvaluations) {
+      if (!eval.isThresholdMet &&
+          eval.matchingQuantity > 0 &&
+          eval.assignment.assignedStock > 0) {
+        return eval;
+      }
+    }
+    return null;
+  }
+
+  /// Shows the "Rappel Offre Trade" pop-up when an offer is within reach.
+  /// Returns true when closing the basket should go on.
+  Future<bool> _remindTradeOffer(
+    BuildContext context,
+    BasketProvider provider,
+  ) async {
+    final eval = _pendingTradeOffer(provider);
+    final basket = provider.currentBasket;
+    if (eval == null || basket == null) return true;
+
+    final gift = eval.gift;
+    final byAmount = gift.thresholdType == 'amount';
+
+    // One tap can reach the threshold only when a single line of the basket
+    // belongs to the offer: that line's quantity is raised.
+    final matching = basket.items
+        .where(
+          (item) => GiftEligibilityService.productMatchesGift(
+            gift,
+            productId: item.productId,
+            productCategory: item.category ?? '',
+            productMarque: item.marque ?? '',
+          ),
+        )
+        .toList();
+    int? adjustedQuantity;
+    if (matching.length == 1) {
+      final line = matching.first;
+      if (!byAmount) {
+        adjustedQuantity = line.quantity + eval.neededQuantity;
+      } else if (line.unitPrice > 0) {
+        adjustedQuantity =
+            line.quantity + (eval.neededAmount / line.unitPrice).ceil();
+      }
+    }
+
+    final choice = await showTradeOfferDialog(
+      context,
+      gift: gift,
+      remainingLabel: byAmount
+          ? "Plus que ${eval.neededAmount.toStringAsFixed(3)} TND pour débloquer le cadeau."
+          : "Plus que ${eval.neededQuantity} produit(s) pour débloquer le cadeau.",
+      adjustLabel: adjustedQuantity == null
+          ? null
+          : "Ajuster à $adjustedQuantity",
+    );
+    if (!context.mounted) return false;
+
+    switch (choice) {
+      case TradeOfferChoice.continueWithoutGift:
+        return true;
+      case TradeOfferChoice.addProducts:
+        Navigator.pushNamed(context, '/scanner');
+        return false;
+      case TradeOfferChoice.adjust:
+        await provider.updateItemQuantity(
+          matching.first.productId,
+          adjustedQuantity!,
+        );
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Quantité ajustée : le cadeau est débloqué."),
+              backgroundColor: AppColors.mintDeep,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+        return false;
+      case null:
+        return false;
+    }
   }
 
   Future<void> _handleCloseBasket(BuildContext context, BasketProvider provider) async {
+    // Remind the Trade offer before closing, while it can still be reached.
+    if (!await _remindTradeOffer(context, provider)) return;
+    if (!context.mounted) return;
+
     final unlockedGifts = provider.eligibleUnlockedGifts;
 
     String? selectedGiftId;
@@ -119,37 +239,10 @@ class _BasketScreenState extends State<BasketScreen> {
                       );
                     }),
                     const Divider(height: 24),
-                    Text(
-                      "Coordonnées de la cliente (Optionnel)",
-                      style: AppText.label(
-                        size: 13.5,
-                        color: AppColors.text,
-                        letterSpacing: 0,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: _nomController,
-                      decoration: const InputDecoration(
-                        labelText: "Nom",
-                        isDense: true,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: _prenomController,
-                      decoration: const InputDecoration(
-                        labelText: "Prénom",
-                        isDense: true,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: _phoneController,
-                      keyboardType: TextInputType.phone,
-                      decoration: const InputDecoration(
-                        labelText: "Téléphone",
-                        isDense: true,
+                    Consumer<BasketProvider>(
+                      builder: (ctx, provider, _) => _ClientDetailsCard(
+                        basket: provider.currentBasket,
+                        onTap: () => _editClientDetails(ctx, provider),
                       ),
                     ),
                     const SizedBox(height: 22),
@@ -227,14 +320,18 @@ class _BasketScreenState extends State<BasketScreen> {
 
     if (!context.mounted) return;
 
+    // The customer details saved on the basket also go on the gift operation.
+    final closingBasket = provider.currentBasket;
+
     // Call Cloud Function closeBasket
     final success = await provider.closeBasket(
       selectedGiftId: selectedGiftId,
       selectedAssignmentId: selectedAssignmentId,
       giftQuantity: giftQty,
-      clientNom: _nomController.text.trim(),
-      clientPrenom: _prenomController.text.trim(),
-      clientPhone: _phoneController.text.trim(),
+      clientNom: closingBasket?.clientNom,
+      clientPrenom: closingBasket?.clientPrenom,
+      clientPhone: closingBasket?.clientPhone,
+      clientBirthDate: closingBasket?.clientBirthDate,
     );
 
     if (!context.mounted) return;
@@ -590,6 +687,13 @@ class _BasketScreenState extends State<BasketScreen> {
 
                 const SizedBox(height: 8),
 
+                // Optional customer details
+                _ClientDetailsCard(
+                  basket: basket,
+                  onTap: () => _editClientDetails(context, provider),
+                ),
+                const SizedBox(height: 12),
+
                 // Order Summary Card
                 SoftCard(
                   radius: AppRadii.md + 2,
@@ -903,6 +1007,110 @@ class _BasketScreenState extends State<BasketScreen> {
                   ),
                 ),
               ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The "Coordonnées client" option: shows the optional customer details
+/// saved on the basket and opens the form on tap.
+class _ClientDetailsCard extends StatelessWidget {
+  final Basket? basket;
+  final VoidCallback onTap;
+
+  const _ClientDetailsCard({required this.basket, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final b = basket;
+    final filled = b != null && b.hasClientDetails;
+
+    final name = [b?.clientPrenom, b?.clientNom]
+        .where((s) => s != null && s.isNotEmpty)
+        .join(' ');
+    final birth = b?.clientBirthDateValue;
+    final details = [
+      if (birth != null)
+        "Né(e) le ${birth.day.toString().padLeft(2, '0')}/"
+            "${birth.month.toString().padLeft(2, '0')}/${birth.year}",
+      if ((b?.clientPhone ?? '').isNotEmpty) b!.clientPhone!,
+    ].join(' · ');
+
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: "Coordonnées client",
+      child: SoftCard(
+        radius: AppRadii.md + 2,
+        shadow: false,
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            TintIcon(
+              icon: filled
+                  ? Icons.person_rounded
+                  : Icons.person_add_alt_1_rounded,
+              tone: Tone.indigo,
+              size: 42,
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Coordonnées client",
+                    style: AppText.label(
+                      size: 12.5,
+                      weight: FontWeight.w700,
+                      color: AppColors.indigoDeep,
+                      letterSpacing: 0,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  if (!filled)
+                    Text(
+                      "Facultatif — ajouter nom, prénom, date de naissance, téléphone",
+                      style: AppText.body(
+                        size: 13.5,
+                        color: AppColors.textMuted,
+                        height: 1.3,
+                      ),
+                    )
+                  else ...[
+                    if (name.isNotEmpty)
+                      Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.body(
+                          size: 14.5,
+                          weight: FontWeight.w700,
+                          height: 1.25,
+                        ),
+                      ),
+                    if (details.isNotEmpty)
+                      Text(
+                        details,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.body(
+                          size: 13.5,
+                          color: AppColors.textMuted,
+                          height: 1.3,
+                        ),
+                      ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(
+              filled ? Icons.edit_outlined : Icons.chevron_right_rounded,
+              size: 20,
+              color: AppColors.indigoDeep,
             ),
           ],
         ),

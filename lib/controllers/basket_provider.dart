@@ -247,6 +247,32 @@ class BasketProvider with ChangeNotifier {
     await updateItemQuantity(productId, 0);
   }
 
+  /// Saves the optional customer details ("Coordonnées client") on the
+  /// open basket.
+  Future<bool> saveClientDetails({
+    String? nom,
+    String? prenom,
+    String? phone,
+    String? birthDate,
+  }) async {
+    if (_currentBasket == null) return false;
+    try {
+      await _basketService.updateClientDetails(
+        _currentBasket!.id,
+        nom: nom,
+        prenom: prenom,
+        phone: phone,
+        birthDate: birthDate,
+      );
+      return true;
+    } catch (e) {
+      log('[BasketProvider] Error saving client details: $e');
+      _errorMessage = "Erreur lors de l'enregistrement des coordonnées.";
+      notifyListeners();
+      return false;
+    }
+  }
+
   /// Cancels the current open basket
   Future<bool> cancelBasket({String? reason}) async {
     if (_currentBasket == null) return true;
@@ -278,6 +304,7 @@ class BasketProvider with ChangeNotifier {
     String? clientNom,
     String? clientPrenom,
     String? clientPhone,
+    String? clientBirthDate,
   }) async {
     if (_currentBasket == null || _currentBasket!.items.isEmpty) {
       _errorMessage = "Le panier est vide.";
@@ -298,6 +325,7 @@ class BasketProvider with ChangeNotifier {
         clientNom: clientNom,
         clientPrenom: clientPrenom,
         clientPhone: clientPhone,
+        clientBirthDate: clientBirthDate,
       );
 
       final success = res['success'] == true;

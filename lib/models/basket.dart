@@ -31,6 +31,14 @@ class Basket {
   final List<Map<String, dynamic>> giftsGiven;
   final bool hasGift;
   final List<String> goalIds;
+
+  /// Optional details of the customer the basket is sold to.
+  final String? clientNom;
+  final String? clientPrenom;
+  final String? clientPhone;
+
+  /// Customer's date of birth as `yyyy-MM-dd` (a calendar day, no time zone).
+  final String? clientBirthDate;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -64,6 +72,10 @@ class Basket {
     this.giftsGiven = const [],
     this.hasGift = false,
     this.goalIds = const [],
+    this.clientNom,
+    this.clientPrenom,
+    this.clientPhone,
+    this.clientBirthDate,
     this.createdAt,
     this.updatedAt,
   });
@@ -108,10 +120,24 @@ class Basket {
           [],
       hasGift: data['hasGift'] as bool? ?? false,
       goalIds: List<String>.from(data['goalIds'] ?? []),
+      clientNom: data['clientNom'] as String?,
+      clientPrenom: data['clientPrenom'] as String?,
+      clientPhone: data['clientPhone'] as String?,
+      clientBirthDate: data['clientBirthDate'] as String?,
       createdAt: (data['createdAt'] as Timestamp?)?.toDate(),
       updatedAt: (data['updatedAt'] as Timestamp?)?.toDate(),
     );
   }
+
+  bool get hasClientDetails =>
+      (clientNom ?? '').isNotEmpty ||
+      (clientPrenom ?? '').isNotEmpty ||
+      (clientPhone ?? '').isNotEmpty ||
+      (clientBirthDate ?? '').isNotEmpty;
+
+  /// The stored date of birth, or null when absent or unreadable.
+  DateTime? get clientBirthDateValue =>
+      clientBirthDate == null ? null : DateTime.tryParse(clientBirthDate!);
 
   Map<String, dynamic> toFirestore() {
     return {
@@ -144,6 +170,10 @@ class Basket {
       'giftsGiven': giftsGiven,
       'hasGift': hasGift,
       'goalIds': goalIds,
+      if (clientNom != null) 'clientNom': clientNom,
+      if (clientPrenom != null) 'clientPrenom': clientPrenom,
+      if (clientPhone != null) 'clientPhone': clientPhone,
+      if (clientBirthDate != null) 'clientBirthDate': clientBirthDate,
       'createdAt': createdAt != null ? Timestamp.fromDate(createdAt!) : FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     };

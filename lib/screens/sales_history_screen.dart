@@ -1,3 +1,4 @@
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:novopharma/controllers/auth_provider.dart';
@@ -7,6 +8,7 @@ import 'package:novopharma/generated/l10n/app_localizations.dart';
 import 'package:novopharma/models/basket.dart';
 import 'package:novopharma/models/basket_item.dart';
 import 'package:novopharma/models/gift.dart';
+import 'package:novopharma/models/product.dart';
 import 'package:novopharma/models/sale.dart';
 import 'package:novopharma/screens/product_screen.dart';
 import 'package:novopharma/services/basket_service.dart';
@@ -187,7 +189,11 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
     return points.toStringAsFixed(1);
   }
 
-  String _formatLocalizedDate(BuildContext context, DateTime date, {bool includeTime = false}) {
+  String _formatLocalizedDate(
+    BuildContext context,
+    DateTime date, {
+    bool includeTime = false,
+  }) {
     final locale = Localizations.localeOf(context).languageCode;
     try {
       final datePart = DateFormat.yMMMd(locale).format(date);
@@ -212,7 +218,10 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
     final minBound = !isStartDate && provider.startDate != null
         ? provider.startDate!
         : DateTime(2020);
-    final maxBound = isStartDate && provider.endDate != null && provider.endDate!.isBefore(now)
+    final maxBound =
+        isStartDate &&
+            provider.endDate != null &&
+            provider.endDate!.isBefore(now)
         ? provider.endDate!
         : now;
 
@@ -379,6 +388,7 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
         basketId: basketId,
         basketService: _basketService,
         getProductImage: _getProductImage,
+        onChanged: _refreshSalesHistory,
       ),
     );
   }
@@ -605,7 +615,11 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppText.label(size: 12.5, color: muted, letterSpacing: 0),
+                style: AppText.label(
+                  size: 12.5,
+                  color: muted,
+                  letterSpacing: 0,
+                ),
               ),
             ),
           ],
@@ -640,8 +654,10 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
           padding: EdgeInsets.only(bottom: dock),
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight:
-                  (constraints.maxHeight - dock).clamp(0.0, double.infinity),
+              minHeight: (constraints.maxHeight - dock).clamp(
+                0.0,
+                double.infinity,
+              ),
             ),
             child: EmptyState(
               icon: Icons.error_outline_rounded,
@@ -677,8 +693,10 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
             padding: EdgeInsets.only(bottom: dock),
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                minHeight:
-                    (constraints.maxHeight - dock).clamp(0.0, double.infinity),
+                minHeight: (constraints.maxHeight - dock).clamp(
+                  0.0,
+                  double.infinity,
+                ),
               ),
               child: EmptyState(
                 icon: Icons.receipt_long_rounded,
@@ -726,12 +744,15 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
     basketGroups.forEach((basketId, bSales) {
       bSales.sort((a, b) => b.saleDate.compareTo(a.saleDate));
       final latestDate = bSales.first.saleDate;
-      final totalAmount =
-          bSales.fold<double>(0.0, (sum, s) => sum + s.totalPrice);
-      final totalQuantity =
-          bSales.fold<int>(0, (sum, s) => sum + s.quantity);
-      final totalPoints =
-          bSales.fold<double>(0.0, (sum, s) => sum + s.pointsEarned);
+      final totalAmount = bSales.fold<double>(
+        0.0,
+        (sum, s) => sum + s.totalPrice,
+      );
+      final totalQuantity = bSales.fold<int>(0, (sum, s) => sum + s.quantity);
+      final totalPoints = bSales.fold<double>(
+        0.0,
+        (sum, s) => sum + s.pointsEarned,
+      );
 
       String overallStatus = 'approved';
       if (bSales.any((s) => s.status == 'pending')) {
@@ -879,7 +900,8 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
 
   Widget _buildSingleSaleCard(Sale sale, AppLocalizations l10n) {
     final isPending = sale.status == 'pending';
-    final hasBrand = sale.productBrandSnapshot != null &&
+    final hasBrand =
+        sale.productBrandSnapshot != null &&
         sale.productBrandSnapshot!.trim().isNotEmpty;
     const qtyPrefix = 'Qté';
 
@@ -1135,10 +1157,7 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
   }
 
   /// A quiet metric: small icon, muted label.
-  Widget _buildMetricPill({
-    required IconData icon,
-    required String label,
-  }) {
+  Widget _buildMetricPill({required IconData icon, required String label}) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -1406,7 +1425,9 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
     DateTime? start,
     DateTime? end,
   ) {
-    final startStr = start != null ? _formatLocalizedDate(context, start) : '...';
+    final startStr = start != null
+        ? _formatLocalizedDate(context, start)
+        : '...';
     final endStr = end != null ? _formatLocalizedDate(context, end) : '...';
     return '$startStr → $endStr';
   }
@@ -1460,7 +1481,9 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    isSelected ? _formatLocalizedDate(context, date) : l10n.select,
+                    isSelected
+                        ? _formatLocalizedDate(context, date)
+                        : l10n.select,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppText.body(
@@ -1511,11 +1534,7 @@ class _HistoryLoadingSkeleton extends StatelessWidget {
                     children: [
                       SkeletonBox(width: 124, height: 12, radius: 6),
                       Spacer(),
-                      SkeletonBox(
-                        width: 84,
-                        height: 24,
-                        radius: AppRadii.pill,
-                      ),
+                      SkeletonBox(width: 84, height: 24, radius: AppRadii.pill),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -1568,10 +1587,15 @@ class _BasketDetailsSheet extends StatefulWidget {
   final BasketService basketService;
   final Future<String?> Function(String productId) getProductImage;
 
+  /// Called after the basket was corrected or deleted, so the list behind
+  /// the sheet can reload.
+  final Future<void> Function() onChanged;
+
   const _BasketDetailsSheet({
     required this.basketId,
     required this.basketService,
     required this.getProductImage,
+    required this.onChanged,
   });
 
   @override
@@ -1581,10 +1605,209 @@ class _BasketDetailsSheet extends StatefulWidget {
 class _BasketDetailsSheetState extends State<_BasketDetailsSheet> {
   late Future<Map<String, dynamic>> _future;
 
+  // Last loaded basket and sales, for the sticky actions under the list.
+  Basket? _basket;
+  List<Sale> _sales = const [];
+  bool _saving = false;
+
   @override
   void initState() {
     super.initState();
     _future = _fetchData();
+  }
+
+  /// A closed basket can be corrected from the app while none of the lines
+  /// touched has been validated yet.
+  bool get _canDeleteBasket =>
+      _basket != null &&
+      _basket!.status == 'closed' &&
+      _sales.every((s) => s.status == 'pending');
+
+  bool _canEditLine(Basket? basket, Sale sale) =>
+      basket != null &&
+      basket.status == 'closed' &&
+      sale.status == 'pending' &&
+      basket.items.any((i) => i.productId == sale.productId);
+
+  void _showMessage(String message, {bool error = false}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: error ? AppColors.coralDeep : null,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  String _errorText(Object e) {
+    if (e is FirebaseFunctionsException && (e.message ?? '').isNotEmpty) {
+      return e.message!;
+    }
+    return 'Une erreur est survenue. Vérifiez votre connexion puis réessayez.';
+  }
+
+  /// Sends the basket's lines with one of them changed ([replacement]) or
+  /// removed ([removeProductId]).
+  Future<bool> _submitLines(
+    Basket basket, {
+    String? removeProductId,
+    String? changedProductId,
+    String? newProductId,
+    int? newQuantity,
+  }) async {
+    final items = <Map<String, dynamic>>[];
+    for (final item in basket.items) {
+      if (item.productId == removeProductId) continue;
+      final changed = item.productId == changedProductId;
+      items.add({
+        'originalProductId': item.productId,
+        'productId': changed
+            ? (newProductId ?? item.productId)
+            : item.productId,
+        'quantity': changed ? (newQuantity ?? item.quantity) : item.quantity,
+      });
+    }
+
+    setState(() => _saving = true);
+    try {
+      await widget.basketService.updateClosedBasket(
+        basketId: basket.id,
+        items: items,
+      );
+      if (!mounted) return true;
+      setState(() {
+        _saving = false;
+        _future = _fetchData();
+      });
+      widget.onChanged();
+      return true;
+    } catch (e) {
+      if (mounted) setState(() => _saving = false);
+      _showMessage(_errorText(e), error: true);
+      return false;
+    }
+  }
+
+  Future<void> _editLine(Basket basket, Sale sale) async {
+    final result = await showGlassDialog<_LineEdit>(
+      context: context,
+      child: _EditBasketLineDialog(
+        sale: sale,
+        excludedProductIds: basket.items
+            .map((i) => i.productId)
+            .where((id) => id != sale.productId)
+            .toSet(),
+      ),
+    );
+    if (result == null || !mounted) return;
+    if (result.productId == sale.productId &&
+        result.quantity == sale.quantity) {
+      return;
+    }
+    final ok = await _submitLines(
+      basket,
+      changedProductId: sale.productId,
+      newProductId: result.productId,
+      newQuantity: result.quantity,
+    );
+    if (ok) _showMessage('Article modifié.');
+  }
+
+  Future<void> _removeLine(Basket basket, Sale sale) async {
+    // The last article cannot be removed on its own: that is deleting the basket.
+    if (basket.items.length <= 1) {
+      await _deleteBasket(lastArticle: true);
+      return;
+    }
+    final confirmed = await _confirm(
+      title: "Supprimer l'article ?",
+      message:
+          '« ${sale.productNameSnapshot} » sera retiré de ce panier et ses points seront retirés.',
+      confirmLabel: 'Supprimer',
+    );
+    if (confirmed != true || !mounted) return;
+    final ok = await _submitLines(basket, removeProductId: sale.productId);
+    if (ok) _showMessage('Article supprimé.');
+  }
+
+  Future<void> _deleteBasket({bool lastArticle = false}) async {
+    final basket = _basket;
+    if (basket == null) return;
+    final confirmed = await _confirm(
+      title: 'Supprimer le panier ?',
+      message: lastArticle
+          ? "C'est le dernier article : le panier entier sera supprimé, avec ses points. Cette action est définitive."
+          : 'Le panier et tous ses articles seront supprimés, avec leurs points. Cette action est définitive.',
+      confirmLabel: 'Supprimer le panier',
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _saving = true);
+    try {
+      await widget.basketService.deleteClosedBasket(basket.id);
+      widget.onChanged();
+      if (!mounted) return;
+      final messenger = ScaffoldMessenger.of(context);
+      Navigator.of(context).pop();
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Panier supprimé.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (e) {
+      if (mounted) setState(() => _saving = false);
+      _showMessage(_errorText(e), error: true);
+    }
+  }
+
+  Future<bool?> _confirm({
+    required String title,
+    required String message,
+    required String confirmLabel,
+  }) {
+    return showGlassDialog<bool>(
+      context: context,
+      child: Builder(
+        builder: (ctx) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const TintIcon(
+                  icon: Icons.delete_outline_rounded,
+                  tone: Tone.coral,
+                ),
+                const SizedBox(width: 14),
+                Expanded(child: Text(title, style: AppText.display(size: 20))),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Text(
+              message,
+              style: AppText.body(
+                size: 15,
+                color: AppColors.textMuted,
+                height: 1.5,
+              ),
+            ),
+            const SizedBox(height: 22),
+            PrimaryButton.coral(
+              label: confirmLabel,
+              height: 52,
+              onPressed: () => Navigator.of(ctx).pop(true),
+            ),
+            const SizedBox(height: 10),
+            SecondaryButton(
+              label: 'Annuler',
+              onPressed: () => Navigator.of(ctx).pop(false),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<Map<String, dynamic>> _fetchData() async {
@@ -1592,10 +1815,15 @@ class _BasketDetailsSheetState extends State<_BasketDetailsSheet> {
       widget.basketService.getBasketById(widget.basketId),
       widget.basketService.getSalesForBasket(widget.basketId),
     ]);
-    return {
-      'basket': results[0] as Basket?,
-      'sales': results[1] as List<Sale>,
-    };
+    final basket = results[0] as Basket?;
+    final sales = results[1] as List<Sale>;
+    if (mounted) {
+      setState(() {
+        _basket = basket;
+        _sales = sales;
+      });
+    }
+    return {'basket': basket, 'sales': sales};
   }
 
   String _formatPoints(double points) {
@@ -1646,21 +1874,28 @@ class _BasketDetailsSheetState extends State<_BasketDetailsSheet> {
                     );
                   }
 
-                  final totalAmount = basket?.totalAmount ??
+                  final totalAmount =
+                      basket?.totalAmount ??
                       sales.fold<double>(0.0, (sum, s) => sum + s.totalPrice);
-                  final totalItems = basket?.itemsCount ??
+                  final totalItems =
+                      basket?.itemsCount ??
                       sales.fold<int>(0, (sum, s) => sum + s.quantity);
-                  final totalPoints = basket?.totalPoints ??
+                  final totalPoints =
+                      basket?.totalPoints ??
                       sales.fold<double>(0.0, (sum, s) => sum + s.pointsEarned);
 
                   final status = basket?.status ?? 'closed';
                   final isClosed = status == 'closed';
                   final isOpen = status == 'open';
 
-                  final date = basket?.closedAt ??
+                  final date =
+                      basket?.closedAt ??
                       basket?.openedAt ??
-                      (sales.isNotEmpty ? sales.first.saleDate : DateTime.now());
-                  final pharmacyName = basket?.pharmacyNameSnapshot ??
+                      (sales.isNotEmpty
+                          ? sales.first.saleDate
+                          : DateTime.now());
+                  final pharmacyName =
+                      basket?.pharmacyNameSnapshot ??
                       (sales.isNotEmpty ? sales.first.pharmacyId : '');
                   final pointOfSale = basket?.pointOfSaleSnapshot;
                   final shortId = widget.basketId.length > 8
@@ -1699,13 +1934,13 @@ class _BasketDetailsSheetState extends State<_BasketDetailsSheet> {
                                       label: isClosed
                                           ? 'Clôturé'
                                           : isOpen
-                                              ? 'En cours'
-                                              : 'Annulé',
+                                          ? 'En cours'
+                                          : 'Annulé',
                                       tone: isClosed
                                           ? Tone.mint
                                           : isOpen
-                                              ? Tone.amber
-                                              : _neutralTone,
+                                          ? Tone.amber
+                                          : _neutralTone,
                                     ),
                                   ],
                                 ),
@@ -1720,7 +1955,9 @@ class _BasketDetailsSheetState extends State<_BasketDetailsSheet> {
                                     const SizedBox(width: 5),
                                     Flexible(
                                       child: Text(
-                                        DateFormat('dd/MM/yyyy à HH:mm').format(date),
+                                        DateFormat(
+                                          'dd/MM/yyyy à HH:mm',
+                                        ).format(date),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: AppText.label(size: 12.5),
@@ -1862,7 +2099,7 @@ class _BasketDetailsSheetState extends State<_BasketDetailsSheet> {
 
                       // Articles list
                       if (sales.isNotEmpty) ...[
-                        ...sales.map(_buildSaleItemTile),
+                        ...sales.map((s) => _buildSaleItemTile(s, basket)),
                       ] else if (basket != null && basket.items.isNotEmpty) ...[
                         ...basket.items.map(_buildBasketItemTile),
                       ] else ...[
@@ -1878,13 +2115,35 @@ class _BasketDetailsSheetState extends State<_BasketDetailsSheet> {
               ),
             ),
 
-            // Sticky Bottom Close Action
+            // Sticky bottom actions
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
-              child: SecondaryButton(
-                label: 'Fermer',
-                onPressed: () => Navigator.of(context).pop(),
-              ),
+              child: _saving
+                  ? const SizedBox(
+                      height: 52,
+                      child: Center(child: CapsuleLoader()),
+                    )
+                  : Row(
+                      children: [
+                        if (_canDeleteBasket) ...[
+                          Expanded(
+                            child: SecondaryButton(
+                              label: 'Supprimer le panier',
+                              icon: Icons.delete_outline_rounded,
+                              tone: Tone.coral,
+                              onPressed: _deleteBasket,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                        ],
+                        Expanded(
+                          child: SecondaryButton(
+                            label: 'Fermer',
+                            onPressed: () => Navigator.of(context).pop(),
+                          ),
+                        ),
+                      ],
+                    ),
             ),
           ],
         ),
@@ -1939,75 +2198,122 @@ class _BasketDetailsSheetState extends State<_BasketDetailsSheet> {
     );
   }
 
-  Widget _buildSaleItemTile(Sale sale) {
-    final hasBrand = sale.productBrandSnapshot != null &&
+  Widget _buildSaleItemTile(Sale sale, Basket? basket) {
+    final hasBrand =
+        sale.productBrandSnapshot != null &&
         sale.productBrandSnapshot!.trim().isNotEmpty;
+    final editable = _canEditLine(basket, sale);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: SoftCard(
         padding: const EdgeInsets.all(12),
         radius: AppRadii.md,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
+        child: Column(
           children: [
-            FutureBuilder<String?>(
-              future: widget.getProductImage(sale.productId),
-              builder: (context, snap) {
-                if (snap.hasData && snap.data != null && snap.data!.isNotEmpty) {
-                  return _buildThumbnail(snap.data!);
-                }
-                return _defaultImageWidget();
-              },
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            _buildSaleItemRow(sale, hasBrand),
+            // Lines not validated yet can still be corrected or removed.
+            if (editable) ...[
+              const SizedBox(height: 12),
+              Row(
                 children: [
-                  if (hasBrand) ...[
-                    Text(
-                      sale.productBrandSnapshot!.trim(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.label(size: 11.5, letterSpacing: 0),
-                    ),
-                    const SizedBox(height: 2),
-                  ],
-                  Text(
-                    sale.productNameSnapshot,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.body(
-                      size: 14,
-                      weight: FontWeight.w700,
-                      height: 1.25,
+                  Expanded(
+                    child: SecondaryButton(
+                      label: 'Modifier',
+                      icon: Icons.edit_rounded,
+                      height: 44,
+                      onPressed: _saving
+                          ? null
+                          : () => _editLine(basket!, sale),
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        'Qté: ${sale.quantity}',
-                        style: AppText.label(size: 12.5),
+                  const SizedBox(width: 8),
+                  Tooltip(
+                    message: "Supprimer l'article",
+                    child: Pressable(
+                      onTap: _saving ? null : () => _removeLine(basket!, sale),
+                      pressedScale: 0.9,
+                      semanticLabel: "Supprimer l'article",
+                      child: Container(
+                        width: 52,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: Tone.coral.tint,
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                        ),
+                        child: Icon(
+                          Icons.delete_outline_rounded,
+                          size: 21,
+                          color: Tone.coral.deep,
+                        ),
                       ),
-                      _buildStatusBadge(sale.status),
-                    ],
+                    ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(width: 8),
-            _buildLineAmounts(
-              points: sale.pointsEarned,
-              amount: sale.totalPrice,
-            ),
+            ],
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildSaleItemRow(Sale sale, bool hasBrand) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        FutureBuilder<String?>(
+          future: widget.getProductImage(sale.productId),
+          builder: (context, snap) {
+            if (snap.hasData && snap.data != null && snap.data!.isNotEmpty) {
+              return _buildThumbnail(snap.data!);
+            }
+            return _defaultImageWidget();
+          },
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (hasBrand) ...[
+                Text(
+                  sale.productBrandSnapshot!.trim(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.label(size: 11.5, letterSpacing: 0),
+                ),
+                const SizedBox(height: 2),
+              ],
+              Text(
+                sale.productNameSnapshot,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.body(
+                  size: 14,
+                  weight: FontWeight.w700,
+                  height: 1.25,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    'Qté: ${sale.quantity}',
+                    style: AppText.label(size: 12.5),
+                  ),
+                  _buildStatusBadge(sale.status),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        _buildLineAmounts(points: sale.pointsEarned, amount: sale.totalPrice),
+      ],
     );
   }
 
@@ -2040,7 +2346,8 @@ class _BasketDetailsSheetState extends State<_BasketDetailsSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (item.marque != null && item.marque!.trim().isNotEmpty) ...[
+                  if (item.marque != null &&
+                      item.marque!.trim().isNotEmpty) ...[
                     Text(
                       item.marque!.trim(),
                       maxLines: 1,
@@ -2167,6 +2474,353 @@ class _BasketDetailsSheetState extends State<_BasketDetailsSheet> {
         Icons.shopping_bag_outlined,
         color: AppColors.textFaint,
         size: 22,
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Correcting one line of a closed basket: quantity and/or product
+// ---------------------------------------------------------------------------
+class _LineEdit {
+  final String productId;
+  final int quantity;
+  const _LineEdit(this.productId, this.quantity);
+}
+
+class _EditBasketLineDialog extends StatefulWidget {
+  final Sale sale;
+
+  /// Products already on other lines of the basket: not offered again.
+  final Set<String> excludedProductIds;
+
+  const _EditBasketLineDialog({
+    required this.sale,
+    required this.excludedProductIds,
+  });
+
+  @override
+  State<_EditBasketLineDialog> createState() => _EditBasketLineDialogState();
+}
+
+class _EditBasketLineDialogState extends State<_EditBasketLineDialog> {
+  late int _quantity = widget.sale.quantity < 1 ? 1 : widget.sale.quantity;
+  Product? _newProduct;
+
+  String get _productId => _newProduct?.id ?? widget.sale.productId;
+  String get _productName =>
+      _newProduct?.name ?? widget.sale.productNameSnapshot;
+  String? get _brand => _newProduct?.marque ?? widget.sale.productBrandSnapshot;
+
+  bool get _changed =>
+      _productId != widget.sale.productId || _quantity != widget.sale.quantity;
+
+  Future<void> _pickProduct() async {
+    final picked = await showModalBottomSheet<Product>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _ProductPickerSheet(
+        excludedProductIds: {...widget.excludedProductIds, _productId},
+      ),
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _newProduct = picked.id == widget.sale.productId ? null : picked;
+      });
+    }
+  }
+
+  Widget _stepButton({
+    required IconData icon,
+    required String label,
+    required VoidCallback? onTap,
+  }) {
+    final enabled = onTap != null;
+    return Pressable(
+      onTap: onTap,
+      pressedScale: 0.9,
+      semanticLabel: label,
+      child: Container(
+        width: 48,
+        height: 48,
+        decoration: BoxDecoration(
+          color: enabled ? AppColors.indigoTint : AppColors.surfaceSunken,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          icon,
+          size: 22,
+          color: enabled ? AppColors.indigoDeep : AppColors.textFaint,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = _brand?.trim() ?? '';
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const TintIcon(icon: Icons.edit_rounded),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                "Modifier l'article",
+                style: AppText.display(size: 20),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 18),
+
+        // Product
+        Text('Produit', style: AppText.label(size: 12.5)),
+        const SizedBox(height: 6),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceSunken,
+            borderRadius: BorderRadius.circular(AppRadii.sm),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (brand.isNotEmpty) ...[
+                Text(
+                  brand,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.label(size: 11.5, letterSpacing: 0),
+                ),
+                const SizedBox(height: 2),
+              ],
+              Text(
+                _productName,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.body(
+                  size: 14.5,
+                  weight: FontWeight.w700,
+                  height: 1.25,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        SecondaryButton(
+          label: 'Changer de produit',
+          icon: Icons.swap_horiz_rounded,
+          height: 44,
+          onPressed: _pickProduct,
+        ),
+        if (_newProduct != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            'Le prix et les points seront recalculés pour le nouveau produit.',
+            style: AppText.body(size: 12.5, color: AppColors.textMuted),
+          ),
+        ],
+        const SizedBox(height: 18),
+
+        // Quantity
+        Text('Quantité', style: AppText.label(size: 12.5)),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _stepButton(
+              icon: Icons.remove_rounded,
+              label: 'Diminuer la quantité',
+              onTap: _quantity > 1 ? () => setState(() => _quantity--) : null,
+            ),
+            SizedBox(
+              width: 84,
+              child: Text(
+                '$_quantity',
+                textAlign: TextAlign.center,
+                style: AppText.display(size: 26),
+              ),
+            ),
+            _stepButton(
+              icon: Icons.add_rounded,
+              label: 'Augmenter la quantité',
+              onTap: _quantity < 9999
+                  ? () => setState(() => _quantity++)
+                  : null,
+            ),
+          ],
+        ),
+        const SizedBox(height: 22),
+        PrimaryButton(
+          label: 'Enregistrer',
+          height: 52,
+          onPressed: _changed
+              ? () =>
+                    Navigator.of(context).pop(_LineEdit(_productId, _quantity))
+              : null,
+        ),
+        const SizedBox(height: 10),
+        SecondaryButton(
+          label: 'Annuler',
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ],
+    );
+  }
+}
+
+/// Searchable list of the catalogue, to replace the product of a line.
+class _ProductPickerSheet extends StatefulWidget {
+  final Set<String> excludedProductIds;
+
+  const _ProductPickerSheet({required this.excludedProductIds});
+
+  @override
+  State<_ProductPickerSheet> createState() => _ProductPickerSheetState();
+}
+
+class _ProductPickerSheetState extends State<_ProductPickerSheet> {
+  final TextEditingController _search = TextEditingController();
+  late final Future<List<Product>> _products = _load();
+  String _query = '';
+
+  Future<List<Product>> _load() async {
+    final all = await ProductService().getProducts();
+    final list =
+        all
+            .where(
+              (p) =>
+                  p.status == 'enabled' &&
+                  !widget.excludedProductIds.contains(p.id),
+            )
+            .toList()
+          ..sort(
+            (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+          );
+    return list;
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    return Padding(
+      padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+      child: GlassSheet(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: media.size.height * 0.75),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Choisir un produit', style: AppText.display(size: 19)),
+              const SizedBox(height: 12),
+              AppSearchField(
+                controller: _search,
+                hintText: 'Nom, marque ou code-barres',
+                onChanged: (v) =>
+                    setState(() => _query = v.trim().toLowerCase()),
+              ),
+              const SizedBox(height: 12),
+              Flexible(
+                child: FutureBuilder<List<Product>>(
+                  future: _products,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 40),
+                        child: Center(child: CapsuleLoader()),
+                      );
+                    }
+                    final all = snapshot.data ?? const <Product>[];
+                    final results = _query.isEmpty
+                        ? all
+                        : all
+                              .where(
+                                (p) =>
+                                    p.name.toLowerCase().contains(_query) ||
+                                    p.marque.toLowerCase().contains(_query) ||
+                                    p.sku.toLowerCase().contains(_query),
+                              )
+                              .toList();
+                    if (results.isEmpty) {
+                      return EmptyState(
+                        icon: Icons.search_off_rounded,
+                        tone: Tone.peach,
+                        title: all.isEmpty
+                            ? 'Impossible de charger les produits.'
+                            : 'Aucun produit trouvé.',
+                      );
+                    }
+                    return ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: results.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 8),
+                      itemBuilder: (context, index) {
+                        final p = results[index];
+                        return SoftCard(
+                          padding: const EdgeInsets.all(12),
+                          radius: AppRadii.md,
+                          onTap: () => Navigator.of(context).pop(p),
+                          semanticLabel: p.name,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    if (p.marque.trim().isNotEmpty) ...[
+                                      Text(
+                                        p.marque.trim(),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppText.label(
+                                          size: 11.5,
+                                          letterSpacing: 0,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                    ],
+                                    Text(
+                                      p.name,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppText.body(
+                                        size: 14,
+                                        weight: FontWeight.w700,
+                                        height: 1.25,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Text(
+                                '${p.price.toStringAsFixed(3)} TND',
+                                style: AppText.label(size: 12.5),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

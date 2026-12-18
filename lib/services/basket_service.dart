@@ -7,7 +7,9 @@ import 'package:novopharma/models/sale.dart';
 
 class BasketService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final FirebaseFunctions _functions = FirebaseFunctions.instanceFor(region: 'europe-west1');
+  final FirebaseFunctions _functions = FirebaseFunctions.instanceFor(
+    region: 'europe-west1',
+  );
   final String _collection = 'baskets';
 
   /// Get the current open basket for a user, if any.
@@ -39,11 +41,11 @@ class BasketService {
         .limit(1)
         .snapshots()
         .map((snap) {
-      if (snap.docs.isNotEmpty) {
-        return Basket.fromFirestore(snap.docs.first);
-      }
-      return null;
-    });
+          if (snap.docs.isNotEmpty) {
+            return Basket.fromFirestore(snap.docs.first);
+          }
+          return null;
+        });
   }
 
   /// Create a new open basket.
@@ -83,7 +85,8 @@ class BasketService {
       pharmacyId: pharmacyId,
       pharmacyNameSnapshot: pharmacyName,
       pointOfSaleSnapshot: pointOfSale,
-      pharmacyClientCategorySnapshot: pharmacyClientCategory ?? 'Dermo-conseiller',
+      pharmacyClientCategorySnapshot:
+          pharmacyClientCategory ?? 'Dermo-conseiller',
       pharmacyZoneSnapshot: pharmacyZone,
       basketNumber: nextNumber,
       status: 'open',
@@ -104,7 +107,10 @@ class BasketService {
   }
 
   /// Updates items in an open basket and recalculates totals.
-  Future<void> updateBasketItems(String basketId, List<BasketItem> items) async {
+  Future<void> updateBasketItems(
+    String basketId,
+    List<BasketItem> items,
+  ) async {
     double totalAmount = 0.0;
     int itemsCount = 0;
     double totalPoints = 0.0;
@@ -124,8 +130,10 @@ class BasketService {
       if (!brandTotals.containsKey(brand)) {
         brandTotals[brand] = {'amount': 0.0, 'qty': 0};
       }
-      brandTotals[brand]['amount'] = (brandTotals[brand]['amount'] as num).toDouble() + item.lineTotal;
-      brandTotals[brand]['qty'] = (brandTotals[brand]['qty'] as num).toInt() + item.quantity;
+      brandTotals[brand]['amount'] =
+          (brandTotals[brand]['amount'] as num).toDouble() + item.lineTotal;
+      brandTotals[brand]['qty'] =
+          (brandTotals[brand]['qty'] as num).toInt() + item.quantity;
     }
 
     await _firestore.collection(_collection).doc(basketId).update({
@@ -136,6 +144,27 @@ class BasketService {
       'totalPoints': double.parse(totalPoints.toStringAsFixed(2)),
       'brands': brands.toList(),
       'brandTotals': brandTotals,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  /// Saves the optional customer details on an open basket. An empty value
+  /// removes the field.
+  Future<void> updateClientDetails(
+    String basketId, {
+    String? nom,
+    String? prenom,
+    String? phone,
+    String? birthDate,
+  }) async {
+    Object value(String? v) =>
+        (v == null || v.trim().isEmpty) ? FieldValue.delete() : v.trim();
+
+    await _firestore.collection(_collection).doc(basketId).update({
+      'clientNom': value(nom),
+      'clientPrenom': value(prenom),
+      'clientPhone': value(phone),
+      'clientBirthDate': value(birthDate),
       'updatedAt': FieldValue.serverTimestamp(),
     });
   }
@@ -158,6 +187,7 @@ class BasketService {
     String? clientNom,
     String? clientPrenom,
     String? clientPhone,
+    String? clientBirthDate,
   }) async {
     final callable = _functions.httpsCallable('closeBasket');
     final result = await callable.call({
@@ -168,9 +198,31 @@ class BasketService {
       'clientNom': clientNom ?? '',
       'clientPrenom': clientPrenom ?? '',
       'clientPhone': clientPhone ?? '',
+      'clientBirthDate': clientBirthDate ?? '',
     });
 
     return Map<String, dynamic>.from(result.data as Map);
+  }
+
+  /// Corrects a basket after it was closed. [items] lists every line to keep
+  /// as `{originalProductId, productId, quantity}`; a line left out is removed.
+  /// Throws a [FirebaseFunctionsException] whose message can be shown as is.
+  Future<void> updateClosedBasket({
+    required String basketId,
+    required List<Map<String, dynamic>> items,
+  }) async {
+    await _functions.httpsCallable('updateClosedBasket').call({
+      'basketId': basketId,
+      'items': items,
+    });
+  }
+
+  /// Deletes a closed basket together with its sales.
+  Future<void> deleteClosedBasket(String basketId, {String? reason}) async {
+    await _functions.httpsCallable('deleteClosedBasket').call({
+      'basketId': basketId,
+      'reason': reason ?? '',
+    });
   }
 
   /// Get closed baskets for a visit.
@@ -221,4 +273,3 @@ class BasketService {
     }
   }
 }
-
