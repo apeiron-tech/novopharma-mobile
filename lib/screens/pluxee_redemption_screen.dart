@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:novopharma/controllers/auth_provider.dart';
 import 'package:novopharma/controllers/pluxee_redemption_provider.dart';
+import 'package:novopharma/services/pluxee_redemption_service.dart';
 import 'package:novopharma/design/design.dart';
 import 'package:provider/provider.dart';
 import 'package:novopharma/screens/pluxee_history_screen.dart';
@@ -69,8 +70,11 @@ class _PluxeeRedemptionScreenState extends State<PluxeeRedemptionScreen> {
                   final pluxeeCredits = pluxeeProvider.calculatePluxeeCredits(
                     _selectedPoints,
                   );
+                  const minimumPoints = PluxeeRedemptionService.minimumPoints;
+                  final belowMinimum =
+                      _selectedPoints > 0 && _selectedPoints < minimumPoints;
                   final canSubmit =
-                      _selectedPoints > 0 &&
+                      _selectedPoints >= minimumPoints &&
                       _selectedPoints <= availablePoints &&
                       !_isSubmitting;
 
@@ -139,6 +143,23 @@ class _PluxeeRedemptionScreenState extends State<PluxeeRedemptionScreen> {
                               _selectedPoints = double.tryParse(value) ?? 0.0;
                             });
                           },
+                        ),
+                        const SizedBox(height: 8),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: Text(
+                            l10n.minimumRedemptionAmount(minimumPoints),
+                            style: AppText.label(
+                              size: 12.5,
+                              letterSpacing: 0,
+                              color: belowMinimum
+                                  ? AppColors.coralDeep
+                                  : AppColors.textMuted,
+                              weight: belowMinimum
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 14),
 

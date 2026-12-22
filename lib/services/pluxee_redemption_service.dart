@@ -2,6 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:novopharma/models/pluxee_redemption_request.dart';
 
 class PluxeeRedemptionService {
+  /// The smallest number of points that can be exchanged in one request.
+  static const int minimumPoints = 1;
+
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   /// Get the conversion rate from appSettings
@@ -58,6 +61,10 @@ class PluxeeRedemptionService {
     required String userEmail,
     required double pointsToRedeem,
   }) async {
+    if (pointsToRedeem < minimumPoints) {
+      return 'Minimum redemption is $minimumPoints point';
+    }
+
     try {
       // Get conversion rate
       final conversionRate = await getConversionRate();
