@@ -11,6 +11,7 @@ import 'package:novopharma/services/user_service.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:novopharma/design/design.dart';
+import 'package:novopharma/widgets/associated_products_section.dart';
 import 'product_screen.dart';
 
 class _ChallengeDetailsData {
@@ -177,13 +178,10 @@ class _ChallengeDetailsScreenState extends State<ChallengeDetailsScreen> {
                           ),
                           const SizedBox(height: 26),
                         ],
-                        _buildSectionTitle("Produits du challenge"),
-                        const SizedBox(height: 14),
-                        for (var i = 0; i < data.products.length; i++)
-                          Entrance.staggered(
-                            index: i,
-                            base: const Duration(milliseconds: 300),
-                            child: _buildProductCard(context, data.products[i], data.userCategory, challenge, userRole: data.userRole),
+                        if (data.products.isNotEmpty)
+                          Entrance(
+                            delay: const Duration(milliseconds: 300),
+                            child: _buildProductsSection(data, challenge),
                           ),
                       ],
                     ),
@@ -382,7 +380,31 @@ class _ChallengeDetailsScreenState extends State<ChallengeDetailsScreen> {
     return SectionHeader(title: title);
   }
 
-  Widget _buildProductCard(BuildContext context, Product product, String? category, Challenge challenge, {String? userRole}) {
+  Widget _buildProductsSection(_ChallengeDetailsData data, Challenge challenge) {
+    return AssociatedProductsSection(
+      products: [
+        for (final product in data.products)
+          AssociatedProduct(
+            id: product.id,
+            name: product.name,
+            marque: product.marque,
+            imageUrl: product.imageUrl,
+            price: product.price,
+            points: _pointsFor(product, data.userCategory, challenge, userRole: data.userRole),
+          ),
+      ],
+      onProductTap: (product) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => ProductScreen(id: product.id),
+          ),
+        );
+      },
+    );
+  }
+
+  double _pointsFor(Product product, String? category, Challenge challenge, {String? userRole}) {
     final now = DateTime.now();
     double points = product.getPoints(category, userRole: userRole);
     
@@ -400,76 +422,8 @@ class _ChallengeDetailsScreenState extends State<ChallengeDetailsScreen> {
          (category == 'Pharmacie' && challenge.clientCategory.contains('')))) {
       points = challenge.salePoints;
     }
-    
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: SoftCard(
-        radius: AppRadii.md,
-        padding: const EdgeInsets.all(12),
-        semanticLabel: product.name,
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => ProductScreen(id: product.id),
-            ),
-          );
-        },
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadii.sm),
-              child: Container(
-                width: 70,
-                height: 70,
-                color: AppColors.surface,
-                child: CachedNetworkImage(
-                  imageUrl: product.imageUrl,
-                  fit: BoxFit.contain,
-                  placeholder: (context, url) => const Icon(Icons.image_rounded, color: AppColors.textFaint),
-                  errorWidget: (context, url, error) => const Icon(Icons.broken_image_rounded, color: AppColors.textFaint),
-                ),
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    product.name,
-                    style: AppText.display(size: 16, height: 1.15),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    "${product.marque} • ${product.category}",
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.body(
-                      size: 13,
-                      color: AppColors.textMuted,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  TonePill(
-                    label: "${points % 1 == 0 ? points.toInt() : points} pts",
-                    tone: Tone.amber,
-                    icon: Icons.star_rounded,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 6),
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: AppColors.textFaint,
-            ),
-          ],
-        ),
-      ),
-    );
+
+    return points;
   }
 
   String _formatDate(DateTime date) {

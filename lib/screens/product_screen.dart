@@ -1,4 +1,5 @@
 import 'package:novopharma/widgets/app_network_image.dart';
+import 'package:novopharma/widgets/associated_products_section.dart';
 import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -2210,12 +2211,36 @@ class _ProductScreenState extends State<ProductScreen> {
 
                         // Protocol (Recommendé avec)
                         if (data.recommendedProducts.isNotEmpty) ...[
-                          _buildModernSectionTitle(
-                            l10n.protocol,
-                            Icons.local_hospital_rounded,
-                          ),
-                          _buildRecommendedProductsList(
-                            data.recommendedProducts,
+                          AssociatedProductsSection(
+                            title: l10n.protocol,
+                            icon: Icons.local_hospital_rounded,
+                            tone: Tone.peach,
+                            products: [
+                              for (final recommended
+                                  in data.recommendedProducts)
+                                AssociatedProduct(
+                                  id: recommended.id,
+                                  name: recommended.name,
+                                  marque: recommended.marque,
+                                  imageUrl: recommended.imageUrl,
+                                  price: recommended.price,
+                                  points: _getEffectivePoints(
+                                    recommended,
+                                    data.challenges,
+                                    pharmacy.clientCategory,
+                                    userRole: user.role,
+                                  ),
+                                ),
+                            ],
+                            onProductTap: (recommended) {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      ProductScreen(id: recommended.id),
+                                ),
+                              );
+                            },
                           ),
                           const SizedBox(height: 24),
                         ],
@@ -2652,98 +2677,6 @@ class _ProductScreenState extends State<ProductScreen> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildRecommendedProductsList(List<Product> products) {
-    return SizedBox(
-      height: 232,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        // Let cards slide out through the page gutter instead of being cut.
-        clipBehavior: Clip.none,
-        itemCount: products.length,
-        itemBuilder: (context, index) {
-          final product = products[index];
-          return Padding(
-            padding: const EdgeInsets.only(right: 14),
-            child: SizedBox(
-              width: 172,
-              child: SoftCard(
-                radius: AppRadii.md + 2,
-                shadow: false,
-                padding: const EdgeInsets.all(8),
-                semanticLabel: product.name,
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => ProductScreen(id: product.id),
-                    ),
-                  );
-                },
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(AppRadii.sm),
-                      child: Container(
-                        height: 132,
-                        width: double.infinity,
-                        color: AppColors.surface,
-                        child: AppNetworkImage(
-                          imageUrl: product.imageUrl,
-                          height: 132,
-                          width: double.infinity,
-                          fit: BoxFit.contain,
-                          memCacheWidth: 400,
-                          memCacheHeight: 400,
-                          errorIcon: Icons.image_not_supported_outlined,
-                          errorIconSize: 40,
-                          errorIconColor: AppColors.lineStrong,
-                          backgroundColor: AppColors.surface,
-                          placeholder: (context, url) =>
-                              const SkeletonBox(height: 132, radius: 0),
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(6, 10, 6, 2),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              product.name,
-                              style: AppText.body(
-                                size: 14,
-                                weight: FontWeight.w700,
-                                height: 1.25,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              product.marque,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppText.label(
-                                size: 12.5,
-                                letterSpacing: 0,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
-      ),
     );
   }
 

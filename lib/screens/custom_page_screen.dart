@@ -1,5 +1,6 @@
 import 'package:novopharma/screens/product_screen.dart';
 import 'package:novopharma/widgets/app_network_image.dart';
+import 'package:novopharma/widgets/associated_products_section.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -53,9 +54,6 @@ class _CustomPageScreenState extends State<CustomPageScreen> {
 
   int _currentCarouselIndex = 0;
   final CarouselSliderController _carouselController = CarouselSliderController();
-
-  int _currentProductIndex = 0;
-  final CarouselSliderController _productCarouselController = CarouselSliderController();
 
   @override
   void initState() {
@@ -1118,211 +1116,26 @@ class _CustomPageScreenState extends State<CustomPageScreen> {
 
   // Products Section Component
   Widget _buildProductsSection(List<CustomPageProductItem> products) {
-    return SoftCard(
-      padding: const EdgeInsets.all(18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Section Header with count badge
-          Row(
-            children: [
-              const TintIcon(icon: Icons.inventory_2_rounded, size: 36),
-              const SizedBox(width: 12),
-              Expanded(
-                // Scales down a touch on narrow phones instead of wrapping.
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    "Produits associés",
-                    style: AppText.display(size: 19),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              TonePill(label: "${products.length} produits"),
-            ],
+    return AssociatedProductsSection(
+      products: [
+        for (final product in products)
+          AssociatedProduct(
+            id: product.id,
+            name: product.name,
+            marque: product.marque,
+            imageUrl: product.imageUrl,
+            price: product.price,
+            points: product.points,
           ),
-
-          const SizedBox(height: 16),
-
-          Stack(
-            alignment: Alignment.center,
-            clipBehavior: Clip.none,
-            children: [
-              CarouselSlider.builder(
-                carouselController: _productCarouselController,
-                itemCount: products.length,
-                options: CarouselOptions(
-                  height: 240,
-                  viewportFraction: 0.54,
-                  padEnds: false,
-                  enableInfiniteScroll: products.length > 2,
-                  enlargeCenterPage: false,
-                  onPageChanged: (index, reason) {
-                    setState(() {
-                      _currentProductIndex = index;
-                    });
-                  },
-                ),
-                itemBuilder: (context, index, realIndex) {
-                  final product = products[index];
-                  return _buildCarouselProductCard(product);
-                },
-              ),
-
-              // Arrow Navigation Buttons (Left & Right) like the image carousel
-              if (products.length > 1) ...[
-                Positioned(
-                  left: -8,
-                  child: _AnimatingArrowButton(
-                    icon: Icons.chevron_left_rounded,
-                    isLeft: true,
-                    onPressed: () {
-                      _productCarouselController.previousPage(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeInOut,
-                      );
-                    },
-                  ),
-                ),
-                Positioned(
-                  right: -8,
-                  child: _AnimatingArrowButton(
-                    icon: Icons.chevron_right_rounded,
-                    isLeft: false,
-                    onPressed: () {
-                      _productCarouselController.nextPage(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeInOut,
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ],
+      ],
+      onProductTap: (product) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => ProductScreen(id: product.id),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCarouselProductCard(CustomPageProductItem product) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 10, bottom: 4),
-      child: SoftCard(
-        radius: AppRadii.md,
-        shadow: false,
-        padding: const EdgeInsets.all(10),
-        semanticLabel: product.name,
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => ProductScreen(id: product.id),
-            ),
-          );
-        },
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Product Image
-            Container(
-              height: 105,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppRadii.sm),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadii.sm),
-                child: AppNetworkImage(
-                  imageUrl: product.imageUrl,
-                  fit: BoxFit.contain,
-                  memCacheWidth: 260,
-                  memCacheHeight: 260,
-                  errorIcon: Icons.inventory_2_outlined,
-                  errorIconSize: 30,
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-
-            // Brand
-            if (product.marque.isNotEmpty)
-              Text(
-                product.marque,
-                style: AppText.label(
-                  size: 11,
-                  weight: FontWeight.w700,
-                  color: AppColors.indigo,
-                  letterSpacing: 0,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            const SizedBox(height: 2),
-
-            // Product Name
-            Expanded(
-              child: Text(
-                product.name,
-                style: AppText.body(
-                  size: 13,
-                  weight: FontWeight.w700,
-                  height: 1.25,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const SizedBox(height: 6),
-
-            // Price & Points
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                if (product.price > 0)
-                  Flexible(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        "${product.price.toStringAsFixed(2)} DT",
-                        style: AppText.display(
-                          size: 14,
-                          color: AppColors.indigoDeep,
-                        ),
-                      ),
-                    ),
-                  )
-                else
-                  const SizedBox.shrink(),
-                if (product.points > 0)
-                  Container(
-                    margin: const EdgeInsets.only(left: 6),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 7,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.amberTint,
-                      borderRadius: BorderRadius.circular(AppRadii.pill),
-                    ),
-                    child: Text(
-                      "+${product.points % 1 == 0 ? product.points.toInt() : product.points} pts",
-                      style: AppText.display(
-                        size: 11,
-                        color: AppColors.amberDeep,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ],
-        ),
-      ),
+        );
+      },
     );
   }
 }
